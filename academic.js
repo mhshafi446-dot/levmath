@@ -325,6 +325,10 @@ function renderResults(){
   var cls=label==='Correct'?'correct':label==='Incorrect'?'wrong':manual?'manual':'';
   html+='<article class="acad-review-item"><div class="row"><span class="acad-review-label">'+(i+1)+'</span><span class="acad-review-label '+cls+'">'+label+'</span><span class="acad-pill">'+escapeHtml(q.category||'HSC')+'</span><span class="acad-pill">'+escapeHtml(q.type.toUpperCase())+'</span></div><h3>'+escapeHtml(q.prompt)+'</h3><p><strong>Your answer:</strong> '+(String(a).trim()?escapeHtml(a):'<em>Not answered</em>')+'</p>';
   if(!manual)html+='<p><strong>Correct answer:</strong> '+escapeHtml(q.answer)+'</p>';
+  if(label==='Incorrect'){
+   var reason=(r.mistakes&&r.mistakes[q.id])||'';
+   html+='<div class="acad-solution"><label class="acad-label">What kind of mistake was this?</label><select class="acad-field" data-acad-mistake="'+escapeHtml(q.id)+'"><option value="">Choose a reason</option><option value="conceptual" '+(reason==='conceptual'?'selected':'')+'>Conceptual misunderstanding</option><option value="calculation" '+(reason==='calculation'?'selected':'')+'>Calculation error</option><option value="theorem" '+(reason==='theorem'?'selected':'')+'>Theorem / formula application</option><option value="logic" '+(reason==='logic'?'selected':'')+'>Logical reasoning</option><option value="incomplete" '+(reason==='incomplete'?'selected':'')+'>Incomplete reasoning</option><option value="misread" '+(reason==='misread'?'selected':'')+'>Misread question</option></select></div>';
+  }
   if(manual&&String(a).trim()){
    var score=r.manualScores&&r.manualScores[q.id];
    html+='<div class="acad-solution"><strong>Self-assess your written response</strong><p>Compare your work with the model solution and choose the closest mark out of 4. This is recorded separately from automatic marking.</p><div class="acad-rate">'+[0,1,2,3,4].map(function(n){return'<button type="button" class="'+(score===n?'active':'')+'" data-acad-rate="'+escapeHtml(q.id)+'" data-acad-score="'+n+'">'+n+' / 4</button>'}).join('')+'</div></div>';
@@ -381,6 +385,11 @@ function startOlympiad(){
  var day=new Date().toLocaleDateString('en-CA'),questions=shuffleForDay(OLYMPIAD_BANK,day);
  startExam('olympiad',questions,'Daily Math Olympiad · '+day);
 }
+function startTargetedPractice(category){
+ var qs=OLYMPIAD_BANK.filter(function(q){return q.category===category});
+ if(!qs.length)qs=OLYMPIAD_BANK.slice();
+ startExam('olympiad',shuffleForDay(qs,category+'-'+new Date().toLocaleDateString('en-CA')),'Targeted practice · '+category);
+}
 function startHsc(chapterId){
  var b=getBook(selectedBookId),c=getChapter(selectedBookId,chapterId);
  if(!b||!c)return;
@@ -403,6 +412,8 @@ function handleClick(e){
  var verify=e.target.closest('[data-acad-verify-question]');
  if(verify){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var verifyQ=data.questions.find(function(q){return q.id===verify.dataset.acadVerifyQuestion});if(verifyQ){verifyQ.sourceVerified=verifyQ.sourceVerified===false;save();render()}return}
  if(e.target.closest('[data-acad-toggle-question-form]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showQuestionForm=!showQuestionForm;render();return}
+ var practice=e.target.closest('[data-acad-practice-category]');
+ if(practice){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startTargetedPractice(practice.dataset.acadPracticeCategory);return}
  if(e.target.closest('[data-acad-start-olympiad]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startOlympiad();return}
  var startH=e.target.closest('[data-acad-start-hsc]');
  if(startH){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startHsc(startH.dataset.acadStartHsc);return}
@@ -429,7 +440,9 @@ function handleInput(e){
 }
 function handleChange(e){
  var ans=e.target.closest('[data-acad-answer]');
- if(ans&&data.activeExam){data.activeExam.answers[ans.dataset.acadAnswer]=ans.value;save()}
+ if(ans&&data.activeExam){data.activeExam.answers[ans.dataset.acadAnswer]=ans.value;save();return}
+ var mistake=e.target.closest('[data-acad-mistake]');
+ if(mistake){var result=data.attempts.find(function(r){return r.id===data.viewResultId});if(result){result.mistakes=result.mistakes||{};if(mistake.value)result.mistakes[mistake.dataset.acadMistake]=mistake.value;else delete result.mistakes[mistake.dataset.acadMistake];save()}}
 }
 function handleSubmit(e){
  var form=e.target.closest('form[data-acad-form]');
