@@ -220,7 +220,7 @@ function analyticsRows(){
   if(day){days[day]=days[day]||{attempts:0,score:0,correct:0,incorrect:0};days[day].attempts++;days[day].score+=Number(r.score)||0;days[day].correct+=Number(r.correct)||0;days[day].incorrect+=Number(r.incorrect)||0}
   (r.questions||[]).forEach(function(q){
    if(isManual(q))return;
-   var b=getBook(q.bookId),key=q.category||(b?b.title:'Other'),g=groups[key]||(groups[key]={name:key,correct:0,incorrect:0,skipped:0});
+   var b=getBook(q.bookId),key=q.category||(b?b.title:'Other'),g=groups[key]||(groups[key]={name:key,correct:0,incorrect:0,skipped:0,targetable:!!q.category});
    var a=r.answers&&r.answers[q.id]||'';
    if(!String(a).trim()){g.skipped++;all.skipped++}
    else if(objectiveCorrect(q,a)){g.correct++;all.correct++}
@@ -238,7 +238,7 @@ function renderAnalytics(){
  html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+x.all.attempts+'</b><span>Total attempts</span></div><div class="acad-stat"><b>'+accuracy+'%</b><span>Objective accuracy</span></div><div class="acad-stat"><b>'+perQ+'</b><span>Average time / question</span></div><div class="acad-stat"><b>'+x.all.questions+'</b><span>Questions attempted</span></div></div>';
  html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Last 7 days</div><h3 style="font-size:20px">'+x.week.attempts+' attempts</h3><p class="acad-muted">'+x.week.correct+' correct · '+x.week.incorrect+' incorrect · net score '+x.week.score+'</p></section><section class="acad-card"><div class="acad-kicker">Last 30 days</div><h3 style="font-size:20px">'+x.month.attempts+' attempts</h3><p class="acad-muted">'+x.month.correct+' correct · '+x.month.incorrect+' incorrect · net score '+x.month.score+'</p></section></div>';
  html+='<section class="acad-card"><div class="acad-kicker">Accuracy by category / paper</div><h3>Focus areas</h3>';
- html+=x.grouped.map(function(g){var count=g.correct+g.incorrect;return'<div class="acad-question-row"><div class="row"><b class="grow">'+escapeHtml(g.name)+'</b><strong>'+g.accuracy+'%</strong><span class="acad-small">'+g.correct+'/'+count+' correct</span><button class="btn sm" data-acad-practice-category="'+escapeHtml(g.name)+'">Practise</button></div><div class="acad-progress" style="margin-top:7px"><span style="width:'+g.accuracy+'%"></span></div></div>'}).join('')||'<div class="acad-empty">Complete an exam to see topic and paper accuracy here.</div>';
+ html+=x.grouped.map(function(g){var count=g.correct+g.incorrect;return'<div class="acad-question-row"><div class="row"><b class="grow">'+escapeHtml(g.name)+'</b><strong>'+g.accuracy+'%</strong><span class="acad-small">'+g.correct+'/'+count+' correct</span>'+(g.targetable?'<button class="btn sm" data-acad-practice-category="'+escapeHtml(g.name)+'">Practise</button>':'')</div><div class="acad-progress" style="margin-top:7px"><span style="width:'+g.accuracy+'%"></span></div></div>'}).join('')||'<div class="acad-empty">Complete an exam to see topic and paper accuracy here.</div>';
  html+='</section>';
  var mistakeNames={conceptual:'Conceptual misunderstanding',calculation:'Calculation error',theorem:'Theorem / formula application',logic:'Logical reasoning',incomplete:'Incomplete reasoning',misread:'Misread question',unclassified:'Not classified'};
  html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Mistake analysis</div><h3>Recorded error patterns</h3>';
@@ -354,7 +354,7 @@ function render(){
  $$('.nav-btn').forEach(function(b){b.classList.remove('active')});
  $$('[data-acad-page]').forEach(function(b){b.classList.toggle('active',b.dataset.acadPage===page)});
  var add=$('#addBtn');if(add)add.style.display='none';
- $('#breadcrumb').textContent='LabMath / Academic / '+({home:'Overview',books:'HSC books',book:'Book',chapter:'Chapter',olympiad:'Olympiad arena',exam:'Exam attempt',results:'Results',questionbank:'Question bank','academic-settings':'Academic settings'}[page]||page);
+ $('#breadcrumb').textContent='LabMath / Academic / '+({home:'Overview',books:'HSC books',book:'Book',chapter:'Chapter',olympiad:'Olympiad arena',exam:'Exam attempt',results:'Results',questionbank:'Question bank','academic-analytics':'Performance analytics','academic-settings':'Academic settings'}[page]||page);
  $('#sidebar').classList.remove('open');
  if(page==='home')content.innerHTML=renderHome();
  else if(page==='books')content.innerHTML=renderBooks();
