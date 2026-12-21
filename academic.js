@@ -155,7 +155,7 @@ function renderHome(){
  }).join('');
  var html=heading('LEVMATH ACADEMIC','HSC + Math Olympiad','Your academic dashboard is now part of the existing LevMath workspace. Study progress and assessments are saved in this browser.','<button class="btn primary" data-acad-page="olympiad">Daily Olympiad · 30 Q</button><button class="btn" data-acad-page="books">Open HSC books</button>');
  html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+books+'</b><span>HSC books</span></div><div class="acad-stat"><b>'+coveredCount()+'/'+all+'</b><span>Chapters covered</span></div><div class="acad-stat"><b>'+qs+'</b><span>Your HSC questions</span></div><div class="acad-stat"><b>'+attempts+'</b><span>Recorded attempts</span></div></div>';
- html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Math Olympiad</div><h3 style="font-size:18px;margin-top:6px">30 original problems. Five levels.</h3><p class="acad-muted">Mixed MCQ, numerical, short-answer and proof-style questions. Untimed, unlimited attempts, with solutions shown after submission.</p><div class="acad-actions" style="margin-top:12px"><button class="btn primary" data-acad-page="olympiad">Open Olympiad arena</button>'+(data.activeExam?'<button class="btn" data-acad-resume>Resume unfinished exam</button>':'')+'</div><div class="acad-small" style="margin-top:10px">Default marking: +4 correct · −1 incorrect · 0 skipped. You can change it in Academic settings.</div></section><section class="acad-card"><div class="acad-kicker">HSC progress</div><h3 style="font-size:18px;margin-top:6px">'+coveragePct()+'% chapter coverage</h3><div class="acad-progress" style="margin:12px 0"><span style="width:'+coveragePct()+'%"></span></div><p class="acad-muted">Track every paper, chapter and topic. Add your own topic-level questions and build chapter practice exams.</p><div class="acad-actions" style="margin-top:12px"><button class="btn" data-acad-page="questionbank">Question bank</button><button class="btn" data-acad-page="academic-settings">Academic settings</button></div></section></div>';
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Math Olympiad</div><h3 style="font-size:18px;margin-top:6px">30 original problems. Five levels.</h3><p class="acad-muted">Mixed MCQ, numerical, short-answer and proof-style questions. Untimed, unlimited attempts, with solutions shown after submission.</p><div class="acad-actions" style="margin-top:12px"><button class="btn primary" data-acad-page="olympiad">Open Olympiad arena</button>'+(data.activeExam?'<button class="btn" data-acad-resume>Resume unfinished exam</button>':'')+'</div><div class="acad-small" style="margin-top:10px">Default marking: +4 correct · −1 incorrect · 0 skipped. You can change it in Academic settings.</div></section><section class="acad-card"><div class="acad-kicker">HSC progress</div><h3 style="font-size:18px;margin-top:6px">'+coveragePct()+'% chapter coverage</h3><div class="acad-progress" style="margin:12px 0"><span style="width:'+coveragePct()+'%"></span></div><p class="acad-muted">Track every paper, chapter and topic. Add your own topic-level questions and build chapter practice exams.</p><div class="acad-actions" style="margin-top:12px"><button class="btn" data-acad-page="questionbank">Question bank</button><button class="btn" data-acad-page="academic-analytics">Performance analytics</button><button class="btn" data-acad-page="academic-settings">Academic settings</button></div></section></div>';
  html+='<div class="acad-head"><div><div class="acad-kicker">Your syllabus</div><h1 style="font-size:19px">HSC books</h1><p>Confirmed NCTB lists are marked separately from provisional textbook chapter outlines.</p></div><button class="btn sm" data-acad-page="books">View all books →</button></div><div class="acad-grid">'+bookCards+'</div>';
  html+='<div class="acad-ai-note"><strong>Curriculum note:</strong> Bangla 1st Paper, English 1st Paper and ICT use the NCTB 2026–27 prescribed lists. The other paper chapter outlines are provisional textbook structures, not a claim that the final HSC 2028 syllabus is settled. The 2028 curriculum review may update these records.</div>';
  return pageShell(html);
@@ -210,6 +210,42 @@ function renderQuestionBank(){
  html+='<div class="acad-card">';
  html+=data.questions.map(function(q,i){var b=getBook(q.bookId),c=getChapter(q.bookId,q.chapterId);return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(b?b.title:'Unknown book')+' · '+escapeHtml(c?c.title:'Unknown chapter')+'</span><span class="acad-pill">'+escapeHtml(q.sourceType||'original')+'</span><span class="acad-pill '+(q.sourceVerified===false?'provisional':'official')+'">'+(q.sourceVerified===false?'Unverified':'Checked')+'</span><button class="btn sm" data-acad-verify-question="'+escapeHtml(q.id)+'">'+(q.sourceVerified===false?'Mark checked':'Unverify')+'</button><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Delete</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">Your HSC question bank is empty. Open a chapter and add your first question.</div>';
  html+='</div><div class="acad-ai-note"><strong>AI integration status:</strong> Not enabled in this static website. A Gemini key must not be put into browser JavaScript or public GitHub files. A small server/Worker with a private environment secret is needed before AI generation can be safely turned on.</div>';
+ return pageShell(html);
+}
+function analyticsRows(){
+ var groups={},mistakes={},days={},all={attempts:0,correct:0,incorrect:0,skipped:0,elapsed:0,questions:0};
+ data.attempts.forEach(function(r){
+  all.attempts++;all.elapsed+=Number(r.elapsedMs)||0;all.questions+=(r.questions||[]).length;
+  var day=String(r.finishedAt||'').slice(0,10);
+  if(day){days[day]=days[day]||{attempts:0,score:0,correct:0,incorrect:0};days[day].attempts++;days[day].score+=Number(r.score)||0;days[day].correct+=Number(r.correct)||0;days[day].incorrect+=Number(r.incorrect)||0}
+  (r.questions||[]).forEach(function(q){
+   if(isManual(q))return;
+   var b=getBook(q.bookId),key=q.category||(b?b.title:'Other'),g=groups[key]||(groups[key]={name:key,correct:0,incorrect:0,skipped:0});
+   var a=r.answers&&r.answers[q.id]||'';
+   if(!String(a).trim()){g.skipped++;all.skipped++}
+   else if(objectiveCorrect(q,a)){g.correct++;all.correct++}
+   else{g.incorrect++;all.incorrect++;var reason=(r.mistakes&&r.mistakes[q.id])||'unclassified';mistakes[reason]=(mistakes[reason]||0)+1}
+  });
+ });
+ var grouped=Object.keys(groups).map(function(k){var g=groups[k],n=g.correct+g.incorrect;g.accuracy=n?Math.round(g.correct/n*100):0;return g}).sort(function(a,b){return a.accuracy-b.accuracy});
+ var now=Date.now(),cut7=now-7*86400000,cut30=now-30*86400000;
+ function period(cut){var arr=data.attempts.filter(function(r){return new Date(r.finishedAt).getTime()>=cut});return{attempts:arr.length,score:arr.reduce(function(a,r){return a+(Number(r.score)||0)},0),correct:arr.reduce(function(a,r){return a+(Number(r.correct)||0)},0),incorrect:arr.reduce(function(a,r){return a+(Number(r.incorrect)||0)},0)}}
+ return{all:all,grouped:grouped,mistakes:mistakes,days:days,week:period(cut7),month:period(cut30)};
+}
+function renderAnalytics(){
+ var x=analyticsRows(),n=x.all.correct+x.all.incorrect,accuracy=n?Math.round(x.all.correct/n*100):0,perQ=x.all.questions?fmtElapsed(x.all.elapsed/x.all.questions):'—';
+ var html=heading('ASSESSMENT INSIGHTS','Academic performance','Review HSC and Olympiad attempts, time per question, topic accuracy and recurring mistake patterns.','<button class="btn" data-acad-page="home">← Academic overview</button>');
+ html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+x.all.attempts+'</b><span>Total attempts</span></div><div class="acad-stat"><b>'+accuracy+'%</b><span>Objective accuracy</span></div><div class="acad-stat"><b>'+perQ+'</b><span>Average time / question</span></div><div class="acad-stat"><b>'+x.all.questions+'</b><span>Questions attempted</span></div></div>';
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Last 7 days</div><h3 style="font-size:20px">'+x.week.attempts+' attempts</h3><p class="acad-muted">'+x.week.correct+' correct · '+x.week.incorrect+' incorrect · net score '+x.week.score+'</p></section><section class="acad-card"><div class="acad-kicker">Last 30 days</div><h3 style="font-size:20px">'+x.month.attempts+' attempts</h3><p class="acad-muted">'+x.month.correct+' correct · '+x.month.incorrect+' incorrect · net score '+x.month.score+'</p></section></div>';
+ html+='<section class="acad-card"><div class="acad-kicker">Accuracy by category / paper</div><h3>Focus areas</h3>';
+ html+=x.grouped.map(function(g){var count=g.correct+g.incorrect;return'<div class="acad-question-row"><div class="row"><b class="grow">'+escapeHtml(g.name)+'</b><strong>'+g.accuracy+'%</strong><span class="acad-small">'+g.correct+'/'+count+' correct</span><button class="btn sm" data-acad-practice-category="'+escapeHtml(g.name)+'">Practise</button></div><div class="acad-progress" style="margin-top:7px"><span style="width:'+g.accuracy+'%"></span></div></div>'}).join('')||'<div class="acad-empty">Complete an exam to see topic and paper accuracy here.</div>';
+ html+='</section>';
+ var mistakeNames={conceptual:'Conceptual misunderstanding',calculation:'Calculation error',theorem:'Theorem / formula application',logic:'Logical reasoning',incomplete:'Incomplete reasoning',misread:'Misread question',unclassified:'Not classified'};
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Mistake analysis</div><h3>Recorded error patterns</h3>';
+ html+=Object.keys(x.mistakes).sort(function(a,b){return x.mistakes[b]-x.mistakes[a]}).map(function(k){return'<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="acad-muted">'+escapeHtml(mistakeNames[k]||k)+'</span><b>'+x.mistakes[k]+'</b></div>'}).join('')||'<div class="acad-empty">Label an incorrect answer after review to build this report.</div>';
+ html+='</section><section class="acad-card"><div class="acad-kicker">Chapter coverage</div><h3>'+coveragePct()+'% of chapters covered</h3><div class="acad-progress" style="margin:12px 0"><span style="width:'+coveragePct()+'%"></span></div><p class="acad-muted">'+coveredCount()+' of '+allChapters().length+' chapters marked covered.</p><button class="btn" data-acad-page="books">Open syllabus tracker</button></section></div>';
+ var recent=Object.keys(x.days).sort().reverse().slice(0,14);
+ html+='<section class="acad-card"><div class="acad-kicker">Daily history</div><h3>Recent performance</h3>'+recent.map(function(k){var d=x.days[k];return'<div class="acad-question-row row"><span class="grow"><b>'+k+'</b><br><span class="acad-small">'+d.attempts+' attempts · '+d.correct+' correct · '+d.incorrect+' incorrect</span></span><b>'+d.score+' pts</b></div>'}).join('')||'<div class="acad-empty">No submitted exam history yet.</div>'+'</section>';
  return pageShell(html);
 }
 function renderOlympiad(){
@@ -324,6 +360,7 @@ function render(){
  else if(page==='exam')content.innerHTML=renderExam();
  else if(page==='results')content.innerHTML=renderResults();
  else if(page==='questionbank')content.innerHTML=renderQuestionBank();
+ else if(page==='academic-analytics')content.innerHTML=renderAnalytics();
  else if(page==='academic-settings')content.innerHTML=renderSettings();
  else content.innerHTML=renderHome();
 }
@@ -439,7 +476,7 @@ function exportState(){return data}
 function importState(value){if(!value||typeof value!=='object')return;data=Object.assign(loadData(),value);data.books=mergeBookData(data.books);save()}
 function injectNav(){
  var tools=$('#toolsNav');if(!tools||$('#levMathAcademicNav'))return;
- tools.insertAdjacentHTML('afterend','<div class="nav-label">Academic</div><nav class="nav-list" id="levMathAcademicNav"><button class="nav-btn" data-acad-page="home"><span class="nav-icon">⌂</span>Academic overview</button><button class="nav-btn" data-acad-page="books"><span class="nav-icon">▤</span>HSC books</button><button class="nav-btn" data-acad-page="olympiad"><span class="nav-icon">∞</span>Math Olympiad</button><button class="nav-btn" data-acad-page="questionbank"><span class="nav-icon">✎</span>Question bank</button><button class="nav-btn" data-acad-page="academic-settings"><span class="nav-icon">⚙</span>Academic settings</button></nav>');
+ tools.insertAdjacentHTML('afterend','<div class="nav-label">Academic</div><nav class="nav-list" id="levMathAcademicNav"><button class="nav-btn" data-acad-page="home"><span class="nav-icon">⌂</span>Academic overview</button><button class="nav-btn" data-acad-page="books"><span class="nav-icon">▤</span>HSC books</button><button class="nav-btn" data-acad-page="olympiad"><span class="nav-icon">∞</span>Math Olympiad</button><button class="nav-btn" data-acad-page="questionbank"><span class="nav-icon">✎</span>Question bank</button><button class="nav-btn" data-acad-page="academic-analytics"><span class="nav-icon">▥</span>Performance analytics</button><button class="nav-btn" data-acad-page="academic-settings"><span class="nav-icon">⚙</span>Academic settings</button></nav>');
 }
 document.addEventListener('click',handleClick,true);
 document.addEventListener('input',handleInput,true);
