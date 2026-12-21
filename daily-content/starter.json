@@ -15,7 +15,7 @@
       "topic": "পাঠ অনুধাবন",
       "note": {
         "title": "গদ্য পাঠ বোঝার কৌশল",
-        "content": "প্রথমে অনুচ্ছেদের মূল বক্তব্য ধরো। এরপর লেখকের উদ্দেশ্য, গুরুত্বপূর্ণ শব্দ এবং উদাহরণ চিহ্নিত করো।\\nনিজের ভাষায় ২–৩ বাক্যে সারাংশ লেখার চেষ্টা করো।\\nসাধারণ ভুল: মূল বক্তব্য না বুঝে পুরো অনুচ্ছেদ মুখস্থ করা।",
+        "content": "প্রথমে অনুচ্ছেদের মূল বক্তব্য ধরো। এরপর লেখকের উদ্দেশ্য, গুরুত্বপূর্ণ শব্দ এবং উদাহরণ চিহ্নিত করো।\nনিজের ভাষায় ২–৩ বাক্যে সারাংশ লেখার চেষ্টা করো।\nসাধারণ ভুল: মূল বক্তব্য না বুঝে পুরো অনুচ্ছেদ মুখস্থ করা।",
         "references": [
           {
             "title": "NCTB HSC curriculum",
@@ -58,7 +58,7 @@
       "topic": "শুদ্ধ বাক্য",
       "note": {
         "title": "শুদ্ধ বাক্য নির্মাণ",
-        "content": "শুদ্ধ বাক্যে কর্তা ও ক্রিয়ার সামঞ্জস্য, যথাযথ শব্দচয়ন এবং সঠিক বানান জরুরি। বাক্য লেখার পর একবার পড়ে দেখো অর্থ পরিষ্কার কি না।\\nসাধারণ ভুল: কথ্য রূপকে প্রমিত লিখিত রূপে না বদলানো।",
+        "content": "শুদ্ধ বাক্যে কর্তা ও ক্রিয়ার সামঞ্জস্য, যথাযথ শব্দচয়ন এবং সঠিক বানান জরুরি। বাক্য লেখার পর একবার পড়ে দেখো অর্থ পরিষ্কার কি না।\nসাধারণ ভুল: কথ্য রূপকে প্রমিত লিখিত রূপে না বদলানো।",
         "references": [
           {
             "title": "NCTB HSC curriculum",
@@ -106,7 +106,7 @@
       "topic": "Main idea",
       "note": {
         "title": "Finding the main idea",
-        "content": "Read the passage once for its overall meaning. On the second reading, identify repeated ideas, the topic sentence and the writer’s purpose.\\nA good summary keeps the central message and removes minor examples.\\nCommon mistake: choosing one interesting detail instead of the whole passage.",
+        "content": "Read the passage once for its overall meaning. On the second reading, identify repeated ideas, the topic sentence and the writer’s purpose.\nA good summary keeps the central message and removes minor examples.\nCommon mistake: choosing one interesting detail instead of the whole passage.",
         "references": [
           {
             "title": "British Council LearnEnglish",
@@ -154,7 +154,7 @@
       "topic": "Subject-verb agreement",
       "note": {
         "title": "Subject–verb agreement",
-        "content": "A singular subject usually takes a singular present-tense verb; a plural subject takes a plural verb. The real subject, not a nearby noun, controls the verb.\\nExample: 'The list of topics is useful.'\\nCommon mistake: matching the verb with the noun closest to it.",
+        "content": "A singular subject usually takes a singular present-tense verb; a plural subject takes a plural verb. The real subject, not a nearby noun, controls the verb.\nExample: 'The list of topics is useful.'\nCommon mistake: matching the verb with the noun closest to it.",
         "references": [
           {
             "title": "Purdue OWL — Grammar",
@@ -202,7 +202,7 @@
       "topic": "Binary numbers",
       "note": {
         "title": "Binary number system",
-        "content": "The binary system uses only 0 and 1 and has base 2. Each position represents a power of 2.\\nExample: (101)₂ = 1×4 + 0×2 + 1×1 = 5₁₀.\\nCommon mistake: reading binary digits as decimal place values.",
+        "content": "The binary system uses only 0 and 1 and has base 2. Each position represents a power of 2.\nExample: (101)₂ = 1×4 + 0×2 + 1×1 = 5₁₀.\nCommon mistake: reading binary digits as decimal place values.",
         "references": [
           {
             "title": "MDN Web Docs",
@@ -245,7 +245,7 @@
       "topic": "Vector components",
       "note": {
         "title": "Vector components",
-        "content": "A vector can be resolved into perpendicular components. If a vector A makes angle θ with the positive x-axis, then Ax = A cos θ and Ay = A sin θ.\\nExample: a 10 N vector at 30° has Ax ≈ 8.66 N and Ay = 5 N.\\nCommon mistake: swapping sine and cosine when the angle is measured from the x-axis.",
+        "content": "A vector can be resolved into perpendicular components. If a vector A makes angle θ with the positive x-axis, then Ax = A cos θ and Ay = A sin θ.\nExample: a 10 N vector at 30° has Ax ≈ 8.66 N and Ay = 5 N.\nCommon mistake: swapping sine and cosine when the angle is measured from the x-axis.",
         "references": [
           {
             "title": "MIT OCW — Classical Mechanics",
@@ -288,7 +288,7 @@
       "topic": "Ohm's law",
       "note": {
         "title": "Ohm’s law",
-        "content": "For an ohmic conductor at constant physical conditions, V = IR. Voltage V is measured in volts, current I in amperes and resistance R in ohms.\\nExample: 6 V across 3 Ω gives I = 6/3 = 2 A.\\nCommon mistake: mixing up the units or rearranging the formula incorrectly.",
+        "content": "For an ohmic conductor at constant physical conditions, V = IR. Voltage V is measured in volts, current I in amperes and resistance R in ohms.\nExample: 6 V across 3 Ω gives I = 6/3 = 2 A.\nCommon mistake: mixing up the units or rearranging the formula incorrectly.",
         "references": [
           {
             "title": "Khan Academy — Physics",
@@ -331,7 +331,7 @@
       "topic": "Periodic trends",
       "note": {
         "title": "Periodic trends",
-        "content": "Across a period, effective nuclear charge generally increases and atomic radius tends to decrease. Down a group, additional electron shells generally increase atomic radius.\\nCommon mistake: confusing trends across a period with trends down a group.",
+        "content": "Across a period, effective nuclear charge generally increases and atomic radius tends to decrease. Down a group, additional electron shells generally increase atomic radius.\nCommon mistake: confusing trends across a period with trends down a group.",
         "references": [
           {
             "title": "OpenStax Chemistry 2e",
@@ -379,7 +379,7 @@
       "topic": "Air pollution",
       "note": {
         "title": "Air pollution basics",
-        "content": "Air pollution occurs when harmful gases or particles enter the atmosphere at concentrations that affect people, ecosystems or materials. Sources include transport, industry and burning fuels.\\nCommon mistake: assuming every atmospheric gas is a pollutant; concentration and effects matter.",
+        "content": "Air pollution occurs when harmful gases or particles enter the atmosphere at concentrations that affect people, ecosystems or materials. Sources include transport, industry and burning fuels.\nCommon mistake: assuming every atmospheric gas is a pollutant; concentration and effects matter.",
         "references": [
           {
             "title": "OpenStax Chemistry 2e",
@@ -422,7 +422,7 @@
       "topic": "Matrix addition",
       "note": {
         "title": "Matrix addition and determinants",
-        "content": "Two matrices can be added only when they have the same order. Add corresponding entries.\\nExample: [[1,2],[3,4]] + [[2,0],[1,5]] = [[3,2],[4,9]].\\nFor a 2×2 matrix [[a,b],[c,d]], the determinant is ad − bc.\\nCommon mistake: adding matrices of different dimensions.",
+        "content": "Two matrices can be added only when they have the same order. Add corresponding entries.\nExample: [[1,2],[3,4]] + [[2,0],[1,5]] = [[3,2],[4,9]].\nFor a 2×2 matrix [[a,b],[c,d]], the determinant is ad − bc.\nCommon mistake: adding matrices of different dimensions.",
         "references": [
           {
             "title": "MIT OpenCourseWare — Mathematics",
@@ -465,7 +465,7 @@
       "topic": "Linear inequalities",
       "note": {
         "title": "Solving linear inequalities",
-        "content": "Solve an inequality much like an equation. The important exception: multiplying or dividing both sides by a negative number reverses the inequality sign.\\nExample: −2x > 6 gives x < −3.\\nCommon mistake: forgetting to reverse the sign after division by a negative number.",
+        "content": "Solve an inequality much like an equation. The important exception: multiplying or dividing both sides by a negative number reverses the inequality sign.\nExample: −2x > 6 gives x < −3.\nCommon mistake: forgetting to reverse the sign after division by a negative number.",
         "references": [
           {
             "title": "Khan Academy — Algebra",
