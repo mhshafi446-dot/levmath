@@ -1,9 +1,16 @@
-# LevMath 2.3 — playlist navigation repair
+# LevMath — Learning workspace and Academic expansion
 
-This is a replacement for the existing `index.html` in the LevMath GitHub Pages repository.
+This repository contains the existing LevMath GitHub Pages learning workspace. The HSC Academic and Math Olympiad modules are an additive layer; they do not replace the existing lesson library, playlists, notes, PDFs, study timer, calculator or graph studio.
 
 ## What changed
 
+- Added an Academic section inside the existing sidebar and dashboard.
+- Added the 11 HSC papers/books, chapter coverage tracking, editable topic lists, user-authored question bank and chapter practice flow.
+- Added a 30-question daily Math Olympiad challenge with five difficulty levels, mixed answer formats, untimed attempts, unlimited retakes, negative marking, autosave, results and post-submission solutions.
+- Academic progress is saved under a separate local-storage key and is included in the existing full LevMath backup/restore.
+- NCTB 2026–27 documents are linked for Bangla 1st Paper, English 1st Paper and ICT. Other book structures are explicitly marked provisional until the applicable HSC 2028 curriculum/book contents are confirmed.
+- Board-question provenance and verification are tracked separately from original questions. Unverified questions are excluded from HSC practice exams.
+- AI question generation is not enabled in this static release. A secure server-side proxy is required before any Gemini key can be used.
 - The playlist panel no longer blocks all lesson navigation while waiting for `player.getPlaylist()` to return an array.
 - A **Jump to lesson #** field plus Previous / Next controls can request any lesson index directly through YouTube's documented `loadPlaylist({ listType: 'playlist', list, index })` call.
 - When a YouTube Data API v3 key is configured, LevMath retrieves the ordered playlist items (50 per API request, with pagination) and displays each title as a selectable lesson row.
@@ -13,11 +20,10 @@ This is a replacement for the existing `index.html` in the LevMath GitHub Pages 
 ## Update the live website
 
 1. Open the current LevMath website in the same browser and download a full backup from **Settings → Backup and restore**.
-2. Open <https://github.com/mhshafi446-dot/levmath>.
-3. Replace the root-level `index.html` with this new `index.html`.
-4. Commit the change to `main`.
-5. Wait for the existing GitHub Actions Pages deployment to complete, then hard-refresh the website with `Ctrl+Shift+R`.
-6. Do not delete or replace `.github/workflows/static.yml`.
+2. Review the pull request for the HSC + Olympiad integration.
+3. Merge the pull request to `main` after reviewing the changed files: `index.html`, `academic.css` and `academic.js`.
+4. Wait for the existing GitHub Actions Pages deployment to complete, then hard-refresh the website with `Ctrl+Shift+R`.
+5. Do not delete or replace `.github/workflows/static.yml`.
 
 ## Playlist use without a Data API key
 
@@ -58,3 +64,21 @@ Google's current documentation says `playlistItems.list` costs 1 quota unit per 
 - YouTube Data API `playlistItems.list`: <https://developers.google.com/youtube/v3/docs/playlistItems/list>
 - Google Cloud API key restrictions: <https://cloud.google.com/docs/authentication/api-keys>
 - GitHub Pages server-side language limitation: <https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site>
+
+
+## Confirmed exam behaviour
+
+- Publication time: flexible; no fixed release hour is enforced by the client-side app.
+- Duration: untimed. Elapsed time is recorded for analytics, but the attempt never expires.
+- Marking: default +4 for correct, −1 for incorrect and 0 for skipped objective answers. These values are editable in Academic Settings.
+- Formats: MCQ, numerical, short answer, written and proof-style responses.
+- Solutions: hidden during the attempt and revealed after submission.
+- Attempts: unlimited. Each submitted attempt is stored separately.
+
+## Static hosting and AI security
+
+LevMath currently runs on GitHub Pages. The academic modules therefore store user data in this browser, not in a central server or shared account. The app does not include a Gemini API key or make client-side calls that expose a private key. To enable AI-generated questions, add a backend API proxy (for example, a serverless Worker) and store the provider key only in that service's private environment variables.
+
+## Syllabus status
+
+The official 2026–27 NCTB syllabus PDFs linked in Academic Settings cover Bangla 1st Paper, English 1st Paper and ICT. The Physics, Chemistry, Higher Mathematics, Bangla 2nd Paper and English 2nd Paper structures are reference outlines and are labelled provisional. Update them against the official NCTB/college-issued 2028 curriculum before treating them as final.
