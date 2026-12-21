@@ -1,0 +1,442 @@
+
+(function(){
+'use strict';
+var STORAGE_KEY='levmath_academic_v1';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var escapeHtml=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return 'ac_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)};
+var officialBangla='https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-nctb/2026/9/5be8f27e-5220-4c2f-8cf6-7bb42c7d2648.pdf';
+var officialEnglish='https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-nctb/2026/9/82c3294f-8f1d-4ab0-a85f-993766ded7bb.pdf';
+var officialICT='https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-nctb/2026/9/78491622-b852-466c-af8b-783718732428.pdf';
+function chapters(bookId,names,topicMap){
+ return names.map(function(name,i){var id=bookId+'-'+String(i+1).padStart(2,'0');return{id:id,title:name,topics:(topicMap&&topicMap[i]||[]).map(function(t){return{id:uid(),title:t,status:'not-started'}}),status:'not-started'}})
+}
+function book(id,subject,paper,group,names,status,source,topics){
+ return{id:id,subject:subject,paper:paper,title:subject+' — '+paper,group:group,status:status,source:source||'',chapters:chapters(id,names,topics||{})}
+}
+var BOOK_DEFS=[
+ book('bangla-1','বাংলা','১ম পত্র','Compulsory',[
+ 'গদ্য: বাংলার নব লেখকদিগের প্রতি নিবেদন','গদ্য: অপরিচিতা','গদ্য: সাহিত্যে খেলা','গদ্য: বিলাসী','গদ্য: অর্ধাঙ্গী','গদ্য: যৌবনের গান','গদ্য: জীবন ও বৃক্ষ','গদ্য: গন্তব্য কাবুল','গদ্য: মাসি-পিসি','গদ্য: কপিলদাস মুমুর শেষ কাজ','গদ্য: নেকলেস','গদ্য: রেইনকোট',
+ 'কবিতা: ঋতু বর্ণন','কবিতা: বিভীষণের প্রতি মেঘনাদ','কবিতা: সোনার তরী','কবিতা: বিদ্রোহী','কবিতা: সুচেতনা','কবিতা: প্রতিদান','কবিতা: তাহারেই পড়ে মনে','কবিতা: পদ্মা','কবিতা: আঠারো বছর বয়স','কবিতা: ফেব্রুয়ারি ১৯৬৯','কবিতা: আমি কিংবদন্তির কথা বলছি','কবিতা: প্রত্যাবর্তনের লজ্জা',
+ 'সহপাঠ: লালসালু (উপন্যাস)','সহপাঠ: সিরাজ-উদ-দৌলা (নাটক)'
+ ],'nctb-2026-27',officialBangla),
+ book('bangla-2','বাংলা','২য় পত্র','Compulsory',[
+ 'ব্যাকরণ ও ভাষা','নির্মিতি / রচনামূলক অংশ'
+ ],'provisional',''),
+ book('english-1','English','1st Paper','Compulsory',[
+ 'Unit 1 — Myths and Literature','Unit 2 — Education and Life','Unit 3 — Art and Craft','Unit 4 — History','Unit 5 — Human Rights','Unit 6 — Dreams','Unit 7 — Youthful Achievers','Unit 8 — Relationships','Unit 9 — Adolescence','Unit 10 — Lifestyle','Unit 11 — Environment and Nature','Unit 12 — Peace and Conflict'
+ ],'nctb-2026-27',officialEnglish,{
+ 0:['Myths of Bengal','Icarus','The Legend of Gazi','Khona'],
+ 1:['The Parrot’s Tale','Education and Technology','Children in School','Civic Engagement'],
+ 2:['What is Beauty','Folk Music','Art','Craft'],
+ 3:['July Uprising: A Transformative Movement','Transformative Speeches','Great Women'],
+ 4:['Are We Aware of These Rights-I','Are We Aware of These Rights-II','Rights to Health and Education','Coal Miners','Frederick Douglass'],
+ 5:['What is a Dream','Dreams in Literature'],
+ 6:['Brojen Das: On Crossing the English Channel','Scaling a Mountain Peak','The Unbeaten Girls'],
+ 7:['Family Relationship','Warmth in Relationships','A Mother in Mannville','Love'],
+ 8:['Storm and Stresses of Adolescence','Adolescence and Some (Related) Problems in Bangladesh','The Story of Shilpi','Say No to Bullying'],
+ 9:['Manners around the World','Etiquette Netiquette','Food and Culture','Fitness','Consumerism'],
+ 10:['Water, Water Everywhere','The Greta Effect','Endangered Species','What is Environmental Justice','Limits of the Scientific Method'],
+ 11:['Situations of Conflict','The Old Man at the Bridge','Stories from Gaza','Peace in Literature','Opinions through Images']
+ }),
+ book('english-2','English','2nd Paper','Compulsory',[
+ 'Grammar and language use','Composition and writing'
+ ],'provisional','',{
+ 0:['Parts of speech','Tense and aspect','Articles and determiners','Prepositions','Voice','Narration','Sentence transformation','Clauses and conditionals','Modifiers','Parallelism and punctuation'],
+ 1:['Paragraph writing','Formal letters and emails','Applications','Reports','Completing stories','Descriptive and argumentative writing']
+ }),
+ book('ict','তথ্য ও যোগাযোগ প্রযুক্তি','একক পাঠ্যপুস্তক','Compulsory',[
+ 'তথ্য ও যোগাযোগ প্রযুক্তি: বিশ্ব ও বাংলাদেশ প্রেক্ষিত','কমিউনিকেশন সিস্টেমস ও নেটওয়ার্কিং','সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস','ওয়েব ডিজাইন পরিচিতি এবং HTML','প্রোগ্রামিং ভাষা','ডেটাবেজ ম্যানেজমেন্ট সিস্টেম'
+ ],'nctb-2026-27',officialICT),
+ book('physics-1','পদার্থবিজ্ঞান','১ম পত্র','Science',[
+ 'ভৌতজগৎ ও পরিমাপ','ভেক্টর','গতিবিদ্যা','নিউটনীয় বলবিদ্যা','কাজ, শক্তি ও ক্ষমতা','মহাকর্ষ ও অভিকর্ষ','পদার্থের গাঠনিক ধর্ম','পর্যাবৃত্ত গতি','তরঙ্গ','আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব'
+ ],'provisional',''),
+ book('physics-2','পদার্থবিজ্ঞান','২য় পত্র','Science',[
+ 'তাপগতিবিদ্যা','স্থির তড়িৎ','চল তড়িৎ','তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব','তড়িৎচৌম্বকীয় আবেশ ও পরিবর্তী প্রবাহ','জ্যামিতিক আলোকবিজ্ঞান','ভৌত আলোকবিজ্ঞান','আধুনিক পদার্থবিজ্ঞানের সূচনা','পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান','সেমিকন্ডাক্টর ও ইলেকট্রনিক্স'
+ ],'provisional',''),
+ book('chemistry-1','রসায়ন','১ম পত্র','Science',[
+ 'ল্যাবরেটরির নিরাপদ ব্যবহার','গুণগত রসায়ন','মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন','রাসায়নিক পরিবর্তন','কর্মমুখী রসায়ন'
+ ],'provisional',''),
+ book('chemistry-2','রসায়ন','২য় পত্র','Science',[
+ 'পরিবেশ রসায়ন','জৈব রসায়ন','পরিমাণগত রসায়ন','তড়িৎ রসায়ন','অর্থনৈতিক রসায়ন'
+ ],'provisional',''),
+ book('math-1','উচ্চতর গণিত','১ম পত্র','Science',[
+ 'ম্যাট্রিক্স ও নির্ণায়ক','ভেক্টর','সরলরেখা','বৃত্ত','বিন্যাস ও সমাবেশ','ত্রিকোণমিতিক অনুপাত','সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত','ফাংশন ও ফাংশনের লেখচিত্র','অন্তরীকরণ','যোগজীকরণ'
+ ],'provisional','',{
+ 0:['ম্যাট্রিক্সের প্রকারভেদ','ম্যাট্রিক্সের যোগ, বিয়োগ ও গুণ','নির্ণায়ক','বিপরীত ম্যাট্রিক্স ও সমীকরণ'],
+ 1:['ভেক্টরের যোগ ও বিয়োগ','ডট গুণন','ক্রস গুণন','ভেক্টরের প্রয়োগ'],
+ 2:['ঢাল ও সরলরেখার সমীকরণ','দুই বিন্দুর মধ্যবর্তী দূরত্ব','দুটি সরলরেখার কোণ'],
+ 3:['বৃত্তের সমীকরণ','কেন্দ্র ও ব্যাসার্ধ','স্পর্শক ও জ্যা'],
+ 4:['মৌলিক গণনা নীতি','বিন্যাস','সমাবেশ'],
+ 5:['ত্রিকোণমিতিক অনুপাত','ত্রিকোণমিতিক অভেদ','চিহ্ন ও চতুর্ভাগ'],
+ 6:['যোগ ও বিয়োগ সূত্র','দ্বিগুণ ও অর্ধকোণ সূত্র','যৌগিক কোণের সূত্র'],
+ 7:['ডোমেইন ও রেঞ্জ','ফাংশনের প্রকার','লেখচিত্র ও রূপান্তর'],
+ 8:['সীমা','অন্তরজের সংজ্ঞা','অন্তরীকরণের সূত্র','স্পর্শক ও পরিবর্তনের হার'],
+ 9:['অনির্দিষ্ট যোগজ','নির্দিষ্ট যোগজ','যোগজের প্রয়োগ']
+ }),
+ book('math-2','উচ্চতর গণিত','২য় পত্র','Science',[
+ 'বাস্তব সংখ্যা ও অসমতা','যোগাশ্রয়ী প্রোগ্রাম','জটিল সংখ্যা','বহুপদী ও বহুপদী সমীকরণ','দ্বিপদী বিস্তৃতি','কণিক','বিপরীত ত্রিকোণমিতিক ফাংশন ও ত্রিকোণমিতিক সমীকরণ','স্থিতিবিদ্যা','সমতলে বস্তুকণার গতি','বিস্তার পরিমাপ ও সম্ভাবনা'
+ ],'provisional','')
+];
+var OLYMPIAD_BANK=[
+ {id:'om01',level:1,category:'Number Theory',type:'number',prompt:'Find the greatest common divisor of 84 and 126.',answer:'42',solution:'84 = 2² × 3 × 7 and 126 = 2 × 3² × 7. The common prime factors with the smaller powers give 2 × 3 × 7 = 42.',explanation:'Use prime factorisation or the Euclidean algorithm.'},
+ {id:'om02',level:1,category:'Algebra',type:'mcq',prompt:'Solve 4x − 7 = 13. What is x?',options:['4','5','6','7'],answer:'5',solution:'4x − 7 = 13 gives 4x = 20, so x = 5.',explanation:'Undo subtraction first, then divide by the coefficient.'},
+ {id:'om03',level:1,category:'Sequences',type:'number',prompt:'What is the sum of the integers from 1 through 20?',answer:'210',solution:'S = 20 × 21 / 2 = 210.',explanation:'Pair the first and last terms, or use n(n+1)/2.'},
+ {id:'om04',level:1,category:'Geometry',type:'mcq',prompt:'Two angles of a triangle are 35° and 65°. What is the third angle?',options:['70°','75°','80°','90°'],answer:'80°',solution:'The interior angles sum to 180°. The third angle is 180° − 35° − 65° = 80°.',explanation:'The angle sum of a triangle is 180°.'},
+ {id:'om05',level:1,category:'Number Theory',type:'number',prompt:'How many positive divisors does 36 have?',answer:'9',solution:'36 = 2² × 3². The divisor count is (2+1)(2+1) = 9.',explanation:'For n = pᵃqᵇ, the number of positive divisors is (a+1)(b+1).'},
+ {id:'om06',level:1,category:'Geometry',type:'number',prompt:'A right triangle has legs 5 and 12. Find its hypotenuse.',answer:'13',solution:'By Pythagoras, c² = 5² + 12² = 25 + 144 = 169, hence c = 13.',explanation:'Apply the Pythagorean theorem.'},
+ {id:'om07',level:2,category:'Number Theory',type:'number',prompt:'Find the remainder when 2¹⁰ is divided by 7.',answer:'2',solution:'Since 2³ = 8 ≡ 1 (mod 7), 2¹⁰ = (2³)³ × 2 ≡ 1 × 2 ≡ 2 (mod 7).',explanation:'Look for a short repeating cycle of powers modulo 7.'},
+ {id:'om08',level:2,category:'Combinatorics',type:'mcq',prompt:'How many diagonals does a hexagon have?',options:['6','8','9','12'],answer:'9',solution:'A polygon with n vertices has n(n−3)/2 diagonals. For n=6: 6×3/2 = 9.',explanation:'Count all pairs of vertices, then remove sides.'},
+ {id:'om09',level:2,category:'Algebra',type:'number',prompt:'The equation x² − 5x + 6 = 0 has two roots. Enter the larger root.',answer:'3',solution:'Factor: (x−2)(x−3)=0, so the roots are 2 and 3. The larger root is 3.',explanation:'Factor the quadratic into two linear factors.'},
+ {id:'om10',level:2,category:'Probability',type:'number',prompt:'Two fair six-sided dice are rolled. What is the probability that their sum is 7? Enter a fraction such as 1/6.',answer:'1/6',solution:'The six ordered outcomes are (1,6), (2,5), (3,4), (4,3), (5,2), (6,1). There are 6 favourable outcomes among 36 equally likely outcomes, so the probability is 1/6.',explanation:'List the favourable ordered pairs and divide by 36.'},
+ {id:'om11',level:2,category:'Sequences',type:'number',prompt:'An arithmetic progression has first term 3 and common difference 2. Find the sum of its first 10 terms.',answer:'120',solution:'S₁₀ = 10/2 × [2×3 + 9×2] = 5 × 24 = 120.',explanation:'Use the arithmetic-series sum formula.'},
+ {id:'om12',level:2,category:'Geometry',type:'mcq',prompt:'The angles of a triangle are 35°, 65° and x°. Find x.',options:['75°','80°','85°','90°'],answer:'80°',solution:'x = 180° − 35° − 65° = 80°.',explanation:'The angles in a triangle add to 180°.'},
+ {id:'om13',level:3,category:'Number Theory',type:'number',prompt:'How many positive integers n satisfy n | (2n + 15)?',answer:'4',solution:'If n divides 2n+15, then n also divides (2n+15)−2n = 15. The positive divisors of 15 are 1, 3, 5 and 15, giving 4 values.',explanation:'Subtract a multiple of n to simplify the divisibility condition.'},
+ {id:'om14',level:3,category:'Algebra',type:'number',prompt:'If x + 1/x = 3, find x² + 1/x².',answer:'7',solution:'Square both sides: x² + 2 + 1/x² = 9. Therefore x² + 1/x² = 7.',explanation:'Square the given expression and isolate the required terms.'},
+ {id:'om15',level:3,category:'Combinatorics',type:'mcq',prompt:'How many ways can 2 students be selected from a group of 6?',options:['12','15','18','30'],answer:'15',solution:'The number of pairs is ⁶C₂ = 6×5/(2×1) = 15.',explanation:'Selection ignores order, so use combinations.'},
+ {id:'om16',level:3,category:'Number Theory',type:'number',prompt:'Find gcd(252, 198).',answer:'18',solution:'252−198=54; 198 mod 54 = 36; 54 mod 36 = 18; 36 mod 18 = 0. Thus the gcd is 18.',explanation:'Apply the Euclidean algorithm.'},
+ {id:'om17',level:3,category:'Combinatorics',type:'number',prompt:'How many 3-digit numbers can be formed from 1, 2, 3 and 4 without repeating a digit?',answer:'24',solution:'There are 4 choices for the hundreds digit, 3 for tens and 2 for units. Total = 4×3×2 = 24.',explanation:'Use the multiplication principle.'},
+ {id:'om18',level:3,category:'Sequences',type:'number',prompt:'Find n if 1 + 2 + 3 + … + n = 300.',answer:'24',solution:'n(n+1)/2 = 300, so n²+n−600=0. This factors as (n−24)(n+25)=0. Since n is positive, n=24.',explanation:'Use the triangular-number formula and take the positive root.'},
+ {id:'om19',level:4,category:'Combinatorics',type:'number',prompt:'How many non-negative integer triples (x,y,z) satisfy x+y+z=10?',answer:'66',solution:'By stars and bars, the number is C(10+3−1, 3−1) = C(12,2) = 66.',explanation:'Distribute 10 identical units among 3 variables.'},
+ {id:'om20',level:4,category:'Number Theory',type:'number',prompt:'Find the remainder when 7¹⁰⁰ is divided by 13.',answer:'9',solution:'7³ = 343 ≡ 5 (mod 13), so 7⁶ ≡ 25 ≡ −1 (mod 13). Thus 7¹⁰⁰ = (7⁶)¹⁶ × 7⁴ ≡ 7⁴. Since 7² ≡ 10 and 7⁴ ≡ 100 ≡ 9 (mod 13), the remainder is 9.',explanation:'Find a small exponent that gives 1 or −1 modulo 13.'},
+ {id:'om21',level:4,category:'Algebra',type:'mcq',prompt:'Is x² + x + 1 a factor of x⁶ − 1?',options:['Yes','No'],answer:'Yes',solution:'x³−1 = (x−1)(x²+x+1). Also x⁶−1 = (x³−1)(x³+1), so x²+x+1 is a factor.',explanation:'Use the difference of cubes factorisation.'},
+ {id:'om22',level:4,category:'Sequences',type:'number',prompt:'Find the next term: 1, 2, 4, 7, 11, …',answer:'16',solution:'The successive differences are 1, 2, 3 and 4. The next difference is 5, so the next term is 11+5=16.',explanation:'Inspect the differences between consecutive terms.'},
+ {id:'om23',level:4,category:'Algebra',type:'number',prompt:'If x+y=10 and xy=21, find x³+y³.',answer:'370',solution:'x³+y³ = (x+y)³−3xy(x+y) = 10³−3×21×10 = 1000−630 = 370.',explanation:'Use the identity for the sum of two cubes.'},
+ {id:'om24',level:4,category:'Combinatorics',type:'number',prompt:'A grid requires 4 moves right and 3 moves up to travel from one corner to the opposite corner. How many shortest paths are possible?',answer:'35',solution:'Every shortest path contains 7 moves, of which 3 are up (or 4 right). Choose the positions of the 3 up moves: C(7,3)=35.',explanation:'Count arrangements of repeated moves.'},
+ {id:'om25',level:5,category:'Mathematical Logic',type:'proof',prompt:'Prove that among any 6 integers, at least two have the same remainder when divided by 5.',answer:'Pigeonhole principle: 5 possible remainders, 6 integers.',solution:'There are only five possible remainders on division by 5: 0, 1, 2, 3 and 4. Treat these as five boxes and place each of the six integers into the box matching its remainder. By the pigeonhole principle, at least one box contains at least two integers. Those two integers have the same remainder modulo 5.',explanation:'A complete proof should identify the five remainder classes and apply the pigeonhole principle.'},
+ {id:'om26',level:5,category:'Number Theory',type:'number',prompt:'How many positive divisors does 2⁴ × 3² × 5 have?',answer:'30',solution:'For prime factorisation 2⁴×3²×5¹, the divisor count is (4+1)(2+1)(1+1)=5×3×2=30.',explanation:'Apply the divisor-count formula to each prime exponent.'},
+ {id:'om27',level:5,category:'Number Theory',type:'number',prompt:'Find the smallest positive integer n such that n ≡ 2 (mod 3), n ≡ 3 (mod 5), and n ≡ 4 (mod 7).',answer:'53',solution:'Write n=2+3k. The second condition gives 3k≡1 (mod 5), so k≡2 (mod 5), hence k=2+5t and n=8+15t. The last condition gives 1+t≡4 (mod 7), so t≡3 (mod 7). The smallest choice is t=3, giving n=53.',explanation:'Combine congruences one at a time, reducing the unknown after each condition.'},
+ {id:'om28',level:5,category:'Combinatorics',type:'number',prompt:'How many subsets of {1,2,3,4,5,6} contain no two consecutive integers?',answer:'21',solution:'Let aₙ be the number of subsets of {1,…,n} with no consecutive elements. Either n is absent (aₙ₋₁ choices) or n is present and n−1 absent (aₙ₋₂ choices). Thus aₙ=aₙ₋₁+aₙ₋₂, with a₀=1 and a₁=2. This gives a₆=21.',explanation:'Use a recurrence by splitting into cases according to whether the largest element is included.'},
+ {id:'om29',level:5,category:'Inequalities',type:'proof',prompt:'Let x,y,z be positive real numbers with xy=1 and yz=1. Prove that x+y+z ≥ 2√2.',answer:'From xy=yz=1, x=z=1/y. Then x+y+z=2/y+y ≥ 2√2 by AM–GM.',solution:'Since xy=1 and yz=1 with y>0, x=z=1/y. Therefore x+y+z = 2/y+y. By AM–GM, y+2/y ≥ 2√(y·2/y) = 2√2. Equality holds when y=√2, which also gives x=z=1/√2.',explanation:'Use the two product constraints first, then apply AM–GM.'},
+ {id:'om30',level:5,category:'Combinatorics',type:'number',prompt:'A 2-by-5 rectangle is tiled completely by 2-by-1 dominoes. How many tilings are possible?',answer:'8',solution:'Let Tₙ be the number of tilings of a 2-by-n board. If the leftmost column is filled by one vertical domino, the remaining board has width n−1. Otherwise, two horizontal dominoes fill the first two columns, leaving width n−2. Thus Tₙ=Tₙ₋₁+Tₙ₋₂, with T₁=1 and T₂=2. Hence T₅=8.',explanation:'Split the tilings by the arrangement covering the leftmost column.'}
+];
+var statusNames={'not-started':'Not started','in-progress':'In progress','covered':'Covered'};
+function mergeBookData(saved){
+ return BOOK_DEFS.map(function(base){
+  var old=(saved||[]).find(function(x){return x.id===base.id});
+  if(!old)return JSON.parse(JSON.stringify(base));
+  var copy=JSON.parse(JSON.stringify(old));
+  copy.subject=base.subject;copy.paper=base.paper;copy.title=base.title;copy.group=base.group;
+  copy.status=base.status;copy.source=base.source;
+  copy.chapters=base.chapters.map(function(c){
+   var prior=(old.chapters||[]).find(function(x){return x.id===c.id});
+   return prior?Object.assign({},c,prior,{topics:Array.isArray(prior.topics)?prior.topics:c.topics}):c;
+  }).concat((old.chapters||[]).filter(function(c){return !base.chapters.some(function(b){return b.id===c.id})}));
+  return copy;
+ });
+}
+function loadData(){
+ try{
+  var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)||4,scoreWrong:Number(saved.scoreWrong)||-1};
+ }catch(e){console.warn('LevMath Academic data could not be read.',e);return{version:1,books:mergeBookData([]),questions:[],attempts:[],activeExam:null,viewResultId:null,scoreCorrect:4,scoreWrong:-1}}
+}
+var data=loadData(),page='home',selectedBookId=null,selectedChapterId=null,showQuestionForm=false,toastTimer=null;
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true}catch(e){notify('Academic data could not be saved. Export a backup or remove unused data.');return false}}
+function notify(message){var el=$('#toast');if(el){el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},3200)}}
+function getBook(id){return data.books.find(function(b){return b.id===id})}
+function getChapter(bookId,chapterId){var b=getBook(bookId);return b&&b.chapters.find(function(c){return c.id===chapterId})}
+function getChapterQuestions(bookId,chapterId){return data.questions.filter(function(q){return q.bookId===bookId&&(!chapterId||q.chapterId===chapterId)})}
+function allChapters(){return data.books.reduce(function(a,b){return a.concat(b.chapters)},[])}
+function coveredCount(){return allChapters().filter(function(c){return c.status==='covered'}).length}
+function coveragePct(){var all=allChapters().length;return all?Math.round(coveredCount()/all*100):0}
+function fmtDate(iso){try{return new Date(iso).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+function fmtElapsed(ms){var sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return[h,m,s].map(function(x){return String(x).padStart(2,'0')}).join(':')}
+function heading(kicker,title,desc,actions){return '<div class="acad-head"><div><div class="acad-kicker">'+escapeHtml(kicker)+'</div><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(desc)+'</p></div><div class="acad-actions">'+(actions||'')+'</div></div>'}
+function pageShell(content){return '<div class="acad-wrap">'+content+'</div>'}
+function bookStatus(book){return book.status==='nctb-2026-27'?'<span class="acad-pill official">NCTB list · 2026–27</span>':'<span class="acad-pill provisional">Provisional · check 2028 update</span>'}
+function renderHome(){
+ var books=data.books.length,all=allChapters().length,qs=data.questions.length,attempts=data.attempts.length;
+ var totalQuestions=OLYMPIAD_BANK.length,last=data.attempts[0];
+ var bookCards=data.books.map(function(b){
+  var done=b.chapters.filter(function(c){return c.status==='covered'}).length,percent=b.chapters.length?Math.round(done/b.chapters.length*100):0;
+  return '<button class="acad-card clickable" type="button" data-acad-book="'+escapeHtml(b.id)+'"><div class="acad-book-title"><span class="acad-book-icon">▤</span><span><strong style="font-size:11px">'+escapeHtml(b.title)+'</strong><br><span class="acad-small">'+escapeHtml(b.group)+'</span></span></div>'+bookStatus(b)+'<div class="acad-progress" style="margin:12px 0 6px"><span style="width:'+percent+'%"></span></div><div class="acad-small">'+done+' / '+b.chapters.length+' chapters covered</div></button>';
+ }).join('');
+ var html=heading('LEVMATH ACADEMIC','HSC + Math Olympiad','Your academic dashboard is now part of the existing LevMath workspace. Study progress and assessments are saved in this browser.','<button class="btn primary" data-acad-page="olympiad">Daily Olympiad · 30 Q</button><button class="btn" data-acad-page="books">Open HSC books</button>');
+ html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+books+'</b><span>HSC books</span></div><div class="acad-stat"><b>'+coveredCount()+'/'+all+'</b><span>Chapters covered</span></div><div class="acad-stat"><b>'+qs+'</b><span>Your HSC questions</span></div><div class="acad-stat"><b>'+attempts+'</b><span>Recorded attempts</span></div></div>';
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Math Olympiad</div><h3 style="font-size:18px;margin-top:6px">30 original problems. Five levels.</h3><p class="acad-muted">Mixed MCQ, numerical, short-answer and proof-style questions. Untimed, unlimited attempts, with solutions shown after submission.</p><div class="acad-actions" style="margin-top:12px"><button class="btn primary" data-acad-page="olympiad">Open Olympiad arena</button>'+(data.activeExam?'<button class="btn" data-acad-resume>Resume unfinished exam</button>':'')+'</div><div class="acad-small" style="margin-top:10px">Default marking: +4 correct · −1 incorrect · 0 skipped. You can change it in Academic settings.</div></section><section class="acad-card"><div class="acad-kicker">HSC progress</div><h3 style="font-size:18px;margin-top:6px">'+coveragePct()+'% chapter coverage</h3><div class="acad-progress" style="margin:12px 0"><span style="width:'+coveragePct()+'%"></span></div><p class="acad-muted">Track every paper, chapter and topic. Add your own topic-level questions and build chapter practice exams.</p><div class="acad-actions" style="margin-top:12px"><button class="btn" data-acad-page="questionbank">Question bank</button><button class="btn" data-acad-page="academic-settings">Academic settings</button></div></section></div>';
+ html+='<div class="acad-head"><div><div class="acad-kicker">Your syllabus</div><h1 style="font-size:19px">HSC books</h1><p>Confirmed NCTB lists are marked separately from provisional textbook chapter outlines.</p></div><button class="btn sm" data-acad-page="books">View all books →</button></div><div class="acad-grid">'+bookCards+'</div>';
+ html+='<div class="acad-ai-note"><strong>Curriculum note:</strong> Bangla 1st Paper, English 1st Paper and ICT use the NCTB 2026–27 prescribed lists. The other paper chapter outlines are provisional textbook structures, not a claim that the final HSC 2028 syllabus is settled. The 2028 curriculum review may update these records.</div>';
+ return pageShell(html);
+}
+function renderBooks(){
+ var html=heading('HSC ACADEMIC','HSC book library','Choose a paper to open its chapters, track coverage and build a chapter question bank.','<button class="btn" data-acad-page="hsc">← Dashboard</button>');
+ html+='<div class="acad-grid">';
+ data.books.forEach(function(b){
+  var done=b.chapters.filter(function(c){return c.status==='covered'}).length;
+  html+='<button class="acad-card clickable" type="button" data-acad-book="'+escapeHtml(b.id)+'"><div class="acad-book-title"><span class="acad-book-icon">▤</span><span><strong style="font-size:12px">'+escapeHtml(b.title)+'</strong><br><span class="acad-small">'+escapeHtml(b.group)+' · '+b.chapters.length+' chapters/units</span></span></div>'+bookStatus(b)+'<div class="acad-progress" style="margin:12px 0 6px"><span style="width:'+(b.chapters.length?done/b.chapters.length*100:0)+'%"></span></div><div class="acad-small">'+done+' completed</div></button>';
+ });
+ html+='</div>';
+ html+='<div class="acad-ai-note">For subjects marked provisional, compare the chapter list with your currently issued NCTB book. You can add, rename or update chapters and topics from the book view.</div>';
+ return pageShell(html);
+}
+function renderBook(){
+ var b=getBook(selectedBookId);if(!b)return renderBooks();
+ var done=b.chapters.filter(function(c){return c.status==='covered'}).length,percent=Math.round(done/b.chapters.length*100);
+ var html=heading(b.group.toUpperCase()+' · '+b.paper,b.title,'Chapter-by-chapter coverage and topic organization.','<button class="btn" data-acad-page="books">← All books</button>');
+ html+='<div class="acad-card"><div class="row" style="justify-content:space-between;gap:12px"><div>'+bookStatus(b)+' <span class="acad-pill">'+b.chapters.length+' chapters/units</span></div><strong>'+done+'/'+b.chapters.length+' covered</strong></div><div class="acad-progress" style="margin-top:11px"><span style="width:'+percent+'%"></span></div></div>';
+ html+='<div class="acad-chapter-list">';
+ b.chapters.forEach(function(c,i){
+  var topics=c.topics||[];
+  html+='<div class="acad-chapter"><div class="acad-chapter-num">'+String(i+1).padStart(2,'0')+'</div><div><button class="acad-back" style="font-size:10px;color:var(--ink);text-align:left" data-acad-chapter="'+escapeHtml(c.id)+'">'+escapeHtml(c.title)+'</button><div class="acad-chapter-topics">'+topics.length+' topics · '+getChapterQuestions(b.id,c.id).length+' questions</div></div><div class="acad-status">'+['not-started','in-progress','covered'].map(function(s){return'<button type="button" class="'+(c.status===s?'active':'')+'" data-acad-status="'+s+'" data-acad-chapter-status="'+escapeHtml(c.id)+'">'+statusNames[s]+'</button>'}).join('')+'</div></div>';
+ });
+ html+='</div>';
+ return pageShell(html);
+}
+function renderQuestionForm(b,c){
+ var topics=(c.topics||[]).map(function(t){return'<option value="'+escapeHtml(t.title)+'">'+escapeHtml(t.title)+'</option>'}).join('');
+ return '<section class="acad-card" style="margin-top:14px"><div class="acad-kicker">Add to question bank</div><h3>New HSC question</h3><form class="acad-form" data-acad-form="question"><input type="hidden" name="bookId" value="'+escapeHtml(b.id)+'"><input type="hidden" name="chapterId" value="'+escapeHtml(c.id)+'"><div><label class="acad-label">Topic (optional)</label><input class="acad-field" name="topic" list="acadTopics" placeholder="Type a topic or choose one"><datalist id="acadTopics">'+topics+'</datalist></div><div><label class="acad-label">Question</label><textarea class="acad-field area" name="prompt" required placeholder="Write the question clearly."></textarea></div><div class="acad-form-grid"><div><label class="acad-label">Answer format</label><select class="acad-field" name="type"><option value="mcq">MCQ</option><option value="number">Numerical answer</option><option value="short">Short answer</option><option value="written">Written / creative</option><option value="proof">Proof / reasoning</option></select></div><div><label class="acad-label">Difficulty</label><select class="acad-field" name="difficulty"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></div></div><div><label class="acad-label">MCQ options (one per line; only for MCQ)</label><textarea class="acad-field" name="options" rows="3" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea></div><div><label class="acad-label">Correct answer / marking points</label><textarea class="acad-field" name="answer" required rows="2" placeholder="For written questions, enter the expected key points."></textarea></div><div><label class="acad-label">Step-by-step solution / explanation</label><textarea class="acad-field area" name="solution" required placeholder="Write the explanation to reveal after the exam."></textarea></div><div class="acad-actions"><button class="btn primary" type="submit">Save question</button><button class="btn" type="button" data-acad-toggle-question-form>Cancel</button></div></form></section>';
+}
+function renderChapter(){
+ var b=getBook(selectedBookId),c=getChapter(selectedBookId,selectedChapterId);if(!b||!c)return renderBooks();
+ var qs=getChapterQuestions(b.id,c.id);
+ var html=heading(b.title,c.title,'Manage topics, track learning and collect questions for practice.','<button class="btn" data-acad-book="'+escapeHtml(b.id)+'">← '+escapeHtml(b.paper)+'</button>');
+ html+='<div class="acad-card"><div class="acad-kicker">Chapter status</div><div class="acad-status" style="margin-top:9px">'+['not-started','in-progress','covered'].map(function(s){return'<button class="'+(c.status===s?'active':'')+'" data-acad-status="'+s+'" data-acad-chapter-status="'+escapeHtml(c.id)+'">'+statusNames[s]+'</button>'}).join('')+'</div><p class="acad-small" style="margin:10px 0 0">Questions in this chapter: '+qs.length+' · Topics: '+(c.topics||[]).length+'</p></div>';
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Topics</div><h3>Topic checklist</h3><form class="row" data-acad-form="topic" style="margin:10px 0"><input class="acad-field grow" name="title" required maxlength="100" placeholder="Add a topic, e.g. Determinants"><button class="btn primary" type="submit">Add</button></form>';
+ html+='<div class="acad-chapter-list">'+((c.topics||[]).map(function(t,i){return'<div class="acad-chapter"><div class="acad-chapter-num">'+(i+1)+'</div><div><div class="acad-chapter-title">'+escapeHtml(t.title)+'</div><div class="acad-small">'+statusNames[t.status||'not-started']+'</div></div><button class="btn sm" data-acad-topic-status="'+escapeHtml(t.id)+'">'+(t.status==='covered'?'Reopen':'Mark done')+'</button></div>'}).join('')||'<div class="acad-empty">No topics yet. Add topic names from your textbook.</div>')+'</div></section>';
+ html+='<section class="acad-card"><div class="acad-kicker">Chapter practice</div><h3>Build a question set</h3><p class="acad-muted">Questions you add here can be used in untimed practice exams. The system records each attempt and reveals solutions only after submission.</p><div class="acad-actions" style="margin-top:13px"><button class="btn primary" data-acad-start-hsc="'+escapeHtml(c.id)+'">Start chapter practice</button><button class="btn" data-acad-toggle-question-form>Add question</button></div><p class="acad-small" style="margin-top:12px">Objective marking: +'+data.scoreCorrect+' correct / '+data.scoreWrong+' incorrect / 0 skipped.</p></section></div>';
+ if(showQuestionForm)html+=renderQuestionForm(b,c);
+ html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">Chapter question bank</div><h3>Saved questions ('+qs.length+')</h3></div><button class="btn sm" data-acad-page="questionbank">All questions →</button></div>';
+ html+=qs.map(function(q,i){return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(q.topic||'General')+'</span><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Remove</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">No questions in this chapter yet. Add verified questions or original practice items here.</div>';
+ html+='</section>';
+ return pageShell(html);
+}
+function renderQuestionBank(){
+ var html=heading('HSC ACADEMIC','Question bank','Your own chapter questions are stored locally. AI-generated questions will be added only after a secure server-side integration is configured.','<button class="btn" data-acad-page="books">Browse chapters</button>');
+ var groups={};data.questions.forEach(function(q){groups[q.bookId]=(groups[q.bookId]||0)+1});
+ html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+data.questions.length+'</b><span>Saved questions</span></div><div class="acad-stat"><b>'+Object.keys(groups).length+'</b><span>Papers represented</span></div><div class="acad-stat"><b>'+data.attempts.length+'</b><span>Practice attempts</span></div><div class="acad-stat"><b>Local</b><span>Private browser storage</span></div></div>';
+ html+='<div class="acad-card">';
+ html+=data.questions.map(function(q,i){var b=getBook(q.bookId),c=getChapter(q.bookId,q.chapterId);return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(b?b.title:'Unknown book')+' · '+escapeHtml(c?c.title:'Unknown chapter')+'</span><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Delete</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">Your HSC question bank is empty. Open a chapter and add your first question.</div>';
+ html+='</div><div class="acad-ai-note"><strong>AI integration status:</strong> Not enabled in this static website. A Gemini key must not be put into browser JavaScript or public GitHub files. A small server/Worker with a private environment secret is needed before AI generation can be safely turned on.</div>';
+ return pageShell(html);
+}
+function renderOlympiad(){
+ var last=data.attempts.find(function(a){return a.kind==='olympiad'});
+ var today=new Date().toLocaleDateString('en-CA');
+ var html=heading('MATH OLYMPIAD','Olympiad arena','A new daily practice set is available whenever you open the challenge. There is no countdown timer and there is no attempt limit.','<button class="btn" data-acad-page="hsc">HSC Academic</button>');
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Daily challenge · '+escapeHtml(today)+'</div><h3 style="font-size:20px;margin:7px 0">30 mixed problems</h3><p class="acad-muted">Five progressive levels · six questions per level · Number Theory, Algebra, Geometry, Combinatorics, Probability, Sequences, Logic and Inequalities.</p><div class="acad-stat-row" style="margin:12px 0"><div class="acad-stat"><b>30</b><span>Questions</span></div><div class="acad-stat"><b>5</b><span>Difficulty levels</span></div><div class="acad-stat"><b>∞</b><span>Attempts</span></div><div class="acad-stat"><b>0</b><span>Time limit</span></div></div><div class="acad-actions">'+(data.activeExam&&data.activeExam.kind==='olympiad'?'<button class="btn primary" data-acad-resume>Resume current attempt</button>':'<button class="btn primary" data-acad-start-olympiad>Start today’s 30 questions</button>')+'</div><p class="acad-small" style="margin-top:12px">Default scoring: +4 correct · −1 incorrect · 0 skipped. Solutions appear only after you submit.</p></section><section class="acad-card"><div class="acad-kicker">Your performance</div><h3 style="font-size:20px;margin:7px 0">'+(last?last.score+' points':'No attempts yet')+'</h3><p class="acad-muted">'+(last?'Latest attempt · '+fmtDate(last.finishedAt):'Complete your first challenge to start building an Olympiad performance record.')+'</p><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+(last?last.correct:0)+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+(last?last.incorrect:0)+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+(last?last.skipped:0)+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+(last?fmtElapsed(last.elapsedMs):'—')+'</b><span>Elapsed</span></div></div>'+(last?'<button class="btn" style="margin-top:12px" data-acad-result="'+escapeHtml(last.id)+'">Review latest solutions</button>':'')+'</section></div>';
+ html+='<div class="acad-head"><div><div class="acad-kicker">Difficulty ladder</div><h1 style="font-size:19px">Progressive challenge groups</h1><p>The problem types and reasoning become more demanding at each level.</p></div></div><div class="acad-grid">';
+ var levels=[['Level 1','Foundations','Arithmetic, simple algebra and geometry'],['Level 2','Core techniques','Modular arithmetic, probability and counting'],['Level 3','Intermediate','Divisibility, identities and combinations'],['Level 4','Advanced','Multi-step patterns, algebra and combinatorics'],['Level 5','Challenge','Proofs, inequalities and number theory']];
+ levels.forEach(function(l,i){html+='<div class="acad-card"><div class="acad-kicker">'+l[0]+'</div><h3>'+l[1]+'</h3><p class="acad-muted">'+l[2]+'</p><span class="acad-pill">'+(i+1)+' / 5 · six questions</span></div>'});
+ html+='</div>';
+ if(data.activeExam)html+='<div class="acad-ai-note">You have an unfinished '+(data.activeExam.kind==='olympiad'?'Olympiad':'HSC')+' attempt. Your answers are automatically saved in this browser; resume it at any time.</div>';
+ html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">Attempt history</div><h3>Recent Olympiad attempts</h3></div><span class="acad-pill">'+data.attempts.filter(function(a){return a.kind==='olympiad'}).length+' attempts</span></div>';
+ var history=data.attempts.filter(function(a){return a.kind==='olympiad'}).slice(0,12);
+ html+=history.map(function(a){return'<div class="acad-question-row row"><span class="grow"><b>'+escapeHtml(a.title)+'</b><br><span class="acad-small">'+fmtDate(a.finishedAt)+' · '+a.correct+' right / '+a.incorrect+' wrong / '+a.skipped+' skipped</span></span><b>'+a.score+' pts</b><button class="btn sm" data-acad-result="'+escapeHtml(a.id)+'">Review</button></div>'}).join('')||'<div class="acad-empty">Your submitted attempts will appear here.</div>';
+ html+='</section>';
+ return pageShell(html);
+}
+function currentQuestions(){return data.activeExam?data.activeExam.questions||[]:[]}
+function isManual(q){return q.type==='written'||q.type==='proof'}
+function renderExam(){
+ var ex=data.activeExam;if(!ex)return renderOlympiad();
+ var qs=currentQuestions(),i=Math.max(0,Math.min(ex.index||0,qs.length-1)),q=qs[i],answer=ex.answers[q.id]||'';
+ var answered=qs.filter(function(x){return String(ex.answers[x.id]||'').trim()!==''}).length;
+ var marked=ex.marked||[];
+ var html=heading(ex.kind==='olympiad'?'MATH OLYMPIAD · EXAM':'HSC PRACTICE · EXAM',ex.title,'Untimed assessment · your answers are autosaved · solutions remain hidden until submission.','<button class="btn" data-acad-page="'+(ex.kind==='olympiad'?'olympiad':'hsc')+'">Exit to overview</button>');
+ html+='<div class="acad-exam-layout"><section class="acad-exam-main"><div class="acad-card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span class="acad-pill">Question '+(i+1)+' of '+qs.length+'</span><span class="acad-small">Elapsed: <b id="acadElapsed">'+fmtElapsed(Date.now()-ex.startedAt)+'</b></span><span class="acad-small">'+answered+' answered · '+marked.length+' marked</span></div><div class="acad-progress" style="margin-top:10px"><span style="width:'+(answered/qs.length*100)+'%"></span></div></div>';
+ html+='<article class="acad-exam-q"><div class="row"><span class="acad-pill">Level '+(q.level||q.difficulty||'—')+'</span><span class="acad-pill">'+escapeHtml(q.category||'HSC')+'</span><span class="acad-pill">'+escapeHtml(q.type.toUpperCase())+'</span></div><h2>'+escapeHtml(q.prompt)+'</h2>';
+ if(q.type==='mcq'){
+  html+='<div class="acad-q-options">'+(q.options||[]).map(function(o,j){return'<label class="acad-option"><input type="radio" name="acad-answer-'+escapeHtml(q.id)+'" data-acad-answer="'+escapeHtml(q.id)+'" value="'+escapeHtml(o)+'" '+(answer===o?'checked':'')+'><span><b>'+String.fromCharCode(65+j)+'.</b> '+escapeHtml(o)+'</span></label>'}).join('')+'</div>';
+ }else if(isManual(q)){
+  html+='<div class="acad-answer-box"><label class="acad-label">Your written response / proof</label><textarea class="acad-field area" data-acad-answer="'+escapeHtml(q.id)+'" placeholder="Write your reasoning step by step.">'+escapeHtml(answer)+'</textarea><p class="acad-small">Written responses are revealed with the solution after submission. You will be able to self-assess them against the marking points.</p></div>';
+ }else{
+  html+='<div class="acad-answer-box"><label class="acad-label">'+(q.type==='number'?'Your numerical answer':'Your short answer')+'</label><input class="acad-field" type="text" autocomplete="off" data-acad-answer="'+escapeHtml(q.id)+'" value="'+escapeHtml(answer)+'" placeholder="Enter your answer"></div>';
+ }
+ html+='<div class="acad-exam-controls"><div class="row"><button class="btn" data-acad-prev '+(i===0?'disabled':'')+'>← Previous</button><button class="btn" data-acad-next '+(i===qs.length-1?'disabled':'')+'>Next →</button></div><button class="btn '+(marked.indexOf(q.id)>=0?'primary':'')+'" data-acad-mark="'+escapeHtml(q.id)+'">'+(marked.indexOf(q.id)>=0?'★ Marked for review':'☆ Mark for review')+'</button></div></article>';
+ html+='</section><aside class="acad-card acad-exam-side"><div class="acad-kicker">Question navigator</div><h3>Jump to a question</h3><div class="acad-number-grid">'+qs.map(function(x,j){var cls=(j===i?'current ':'')+(String(ex.answers[x.id]||'').trim()!==''?'answered ':'')+(marked.indexOf(x.id)>=0?'marked':'');return'<button type="button" class="acad-num '+cls+'" data-acad-jump="'+j+'" title="Question '+(j+1)+'">'+(j+1)+'</button>'}).join('')+'</div><div class="acad-small">Green = answered · Amber underline = marked</div><div style="border-top:1px solid var(--line);margin:13px 0;padding-top:13px"><div class="row" style="justify-content:space-between"><span class="acad-muted">Answered</span><b>'+answered+' / '+qs.length+'</b></div><div class="row" style="justify-content:space-between;margin-top:5px"><span class="acad-muted">Marked for review</span><b>'+marked.length+'</b></div></div><button class="btn primary" style="width:100%" data-acad-submit>Submit exam</button><p class="acad-small" style="margin-top:9px">No time limit. Submit when you have checked your answers. You can take another attempt afterwards.</p></aside></div>';
+ return pageShell(html);
+}
+function parseNumeric(v){var s=String(v||'').trim().replace(/,/g,'');if(s.indexOf('/')>0){var p=s.split('/');if(p.length===2){var a=Number(p[0]),b=Number(p[1]);if(Number.isFinite(a)&&Number.isFinite(b)&&b!==0)return a/b}}return Number(s)}
+function normAnswer(v){return String(v==null?'':v).toLowerCase().replace(/[\s,;]+/g,'').replace(/[.。]+$/,'')}
+function objectiveCorrect(q,a){
+ if(isManual(q))return null;
+ if(!String(a||'').trim())return false;
+ if(q.type==='number'){var expected=parseNumeric(q.answer),given=parseNumeric(a);return Number.isFinite(expected)&&Number.isFinite(given)&&Math.abs(expected-given)<=1e-8*Math.max(1,Math.abs(expected))}
+ return normAnswer(a)===normAnswer(q.answer);
+}
+function summarizeResult(r){
+ var correct=0,incorrect=0,skipped=0,manualPending=0,manualScore=0,manualAnswered=0;
+ r.questions.forEach(function(q){
+  var a=r.answers[q.id]||'';
+  if(isManual(q)){
+   if(!String(a).trim())skipped++;
+   else{manualAnswered++;if(r.manualScores&&Number.isFinite(r.manualScores[q.id]))manualScore+=r.manualScores[q.id];else manualPending++}
+  }else if(!String(a).trim())skipped++;
+  else if(objectiveCorrect(q,a))correct++;else incorrect++;
+ });
+ r.correct=correct;r.incorrect=incorrect;r.skipped=skipped;r.manualPending=manualPending;r.manualAnswered=manualAnswered;
+ r.score=correct*Number(r.scoreCorrect||4)+incorrect*Number(r.scoreWrong||-1)+manualScore;
+ r.maxScore=r.questions.length*Number(r.scoreCorrect||4);
+ return r;
+}
+function submitExam(){
+ var ex=data.activeExam;if(!ex)return;
+ if(!confirm('Submit this attempt? Correct answers and full solutions will become visible after submission.'))return;
+ var result={id:uid(),kind:ex.kind,title:ex.title,questions:ex.questions,answers:ex.answers,marked:ex.marked||[],manualScores:{},scoreCorrect:data.scoreCorrect,scoreWrong:data.scoreWrong,startedAt:ex.startedAt,finishedAt:new Date().toISOString(),elapsedMs:Date.now()-ex.startedAt,sourceDate:ex.sourceDate||''};
+ summarizeResult(result);data.attempts.unshift(result);data.attempts=data.attempts.slice(0,100);data.viewResultId=result.id;data.activeExam=null;save();page='results';render();
+}
+function renderResults(){
+ var r=data.attempts.find(function(a){return a.id===data.viewResultId})||data.attempts[0];if(!r)return renderOlympiad();summarizeResult(r);save();
+ var percent=r.maxScore?Math.max(0,Math.round(r.score/r.maxScore*100)):0;
+ var html=heading('ASSESSMENT REVIEW','Your results','Solutions and explanations are now available. Review each answer and record a self-assessment for written proofs.','<button class="btn" data-acad-page="'+(r.kind==='olympiad'?'olympiad':'hsc')+'">← Back</button>');
+ html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">'+escapeHtml(r.title)+'</div><h3 style="font-size:24px;margin:5px 0">'+r.score+' points</h3><p class="acad-muted">Objective scoring: +'+r.scoreCorrect+' for a correct answer, '+r.scoreWrong+' for an incorrect answer, 0 for skipped. Written work is self-assessed separately.</p></div><div class="acad-stat" style="min-width:100px;text-align:center"><b>'+percent+'%</b><span>Score ratio</span></div></div><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+r.correct+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+r.incorrect+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+r.skipped+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+fmtElapsed(r.elapsedMs)+'</b><span>Elapsed · untimed</span></div></div>'+(r.manualPending?'<p class="acad-small" style="margin-top:10px">'+r.manualPending+' written response(s) still need your self-assessment.</p>':'')+'</section>';
+ r.questions.forEach(function(q,i){
+  var a=r.answers[q.id]||'',manual=isManual(q),correct=manual?null:objectiveCorrect(q,a),label=manual?(String(a).trim()?'Written response':'Skipped'):(!String(a).trim()?'Skipped':correct?'Correct':'Incorrect');
+  var cls=label==='Correct'?'correct':label==='Incorrect'?'wrong':manual?'manual':'';
+  html+='<article class="acad-review-item"><div class="row"><span class="acad-review-label">'+(i+1)+'</span><span class="acad-review-label '+cls+'">'+label+'</span><span class="acad-pill">'+escapeHtml(q.category||'HSC')+'</span><span class="acad-pill">'+escapeHtml(q.type.toUpperCase())+'</span></div><h3>'+escapeHtml(q.prompt)+'</h3><p><strong>Your answer:</strong> '+(String(a).trim()?escapeHtml(a):'<em>Not answered</em>')+'</p>';
+  if(!manual)html+='<p><strong>Correct answer:</strong> '+escapeHtml(q.answer)+'</p>';
+  if(manual&&String(a).trim()){
+   var score=r.manualScores&&r.manualScores[q.id];
+   html+='<div class="acad-solution"><strong>Self-assess your written response</strong><p>Compare your work with the model solution and choose the closest mark out of 4. This is recorded separately from automatic marking.</p><div class="acad-rate">'+[0,1,2,3,4].map(function(n){return'<button type="button" class="'+(score===n?'active':'')+'" data-acad-rate="'+escapeHtml(q.id)+'" data-acad-score="'+n+'">'+n+' / 4</button>'}).join('')+'</div></div>';
+  }
+  html+='<div class="acad-solution"><strong>Step-by-step solution</strong><p>'+escapeHtml(q.solution||'No solution provided.')+'</p><strong>Key idea</strong><p>'+escapeHtml(q.explanation||'Review the relevant concept and check each step.')+'</p></div></article>';
+ });
+ html+='<div class="acad-actions"><button class="btn primary" data-acad-page="'+(r.kind==='olympiad'?'olympiad':'hsc')+'">Return to '+(r.kind==='olympiad'?'Olympiad':'HSC')+'</button>'+(r.kind==='olympiad'?'<button class="btn" data-acad-start-olympiad>Start another attempt</button>':'')+'</div>';
+ return pageShell(html);
+}
+function renderSettings(){
+ var html=heading('ACADEMIC SETTINGS','Assessment & syllabus settings','Adjust scoring and review the data sources used by this version of LevMath Academic.','<button class="btn" data-acad-page="hsc">← Dashboard</button>');
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Negative marking</div><h3>Objective scoring</h3><p class="acad-muted">Correct and incorrect objective answers are scored automatically. Written and proof answers are self-assessed after submission.</p><form data-acad-form="scoring" class="acad-form"><div class="acad-form-grid"><div><label class="acad-label">Points for correct</label><input class="acad-field" type="number" step="0.25" name="correct" value="'+data.scoreCorrect+'"></div><div><label class="acad-label">Points for incorrect</label><input class="acad-field" type="number" step="0.25" name="wrong" value="'+data.scoreWrong+'"></div></div><p class="acad-small">Skipped questions always score 0. Current default: +4 / −1 / 0.</p><button class="btn primary" type="submit">Save scoring rule</button></form></section><section class="acad-card"><div class="acad-kicker">Private browser data</div><h3>Export / import academic data</h3><p class="acad-muted">Academic progress, topics, original questions and exam attempts are saved separately and are also included in LevMath's full backup.</p><div class="acad-actions"><button class="btn primary" data-acad-export>Export academic data</button><button class="btn" data-acad-import>Import academic data</button><input type="file" id="acadImportFile" accept="application/json,.json" style="display:none"></div><p class="acad-small" style="margin-top:9px">Keep an extra backup before clearing browser data or changing devices.</p></section></div>';
+ html+='<section class="acad-card"><div class="acad-kicker">Syllabus provenance</div><h3>HSC 2028 · 2026–27 session data</h3><p class="acad-muted">The official documents linked here are NCTB prescribed-syllabus documents. Provisional book outlines can be edited and should be checked against the latest books and notices.</p>';
+ html+='<div class="acad-question-row"><b>Bangla 1st Paper</b><p>Official NCTB list · prose, poems, novel and drama.</p><a href="'+officialBangla+'" target="_blank" rel="noopener">Open NCTB PDF ↗</a></div>';
+ html+='<div class="acad-question-row"><b>English 1st Paper</b><p>Official NCTB list · 12 units and Reading for Pleasure.</p><a href="'+officialEnglish+'" target="_blank" rel="noopener">Open NCTB PDF ↗</a></div>';
+ html+='<div class="acad-question-row"><b>ICT</b><p>Official NCTB list · 6 chapters.</p><a href="'+officialICT+'" target="_blank" rel="noopener">Open NCTB PDF ↗</a></div>';
+ html+='<div class="acad-question-row"><b>Bangla 2nd, English 2nd, Physics, Chemistry and Higher Mathematics</b><p>Provisional textbook outline in this app; not marked as final official HSC 2028 syllabus.</p></div></section>';
+ html+='<div class="acad-ai-note"><strong>AI engine is not connected yet.</strong> This LevMath deployment is static GitHub Pages. A Gemini API key stored in browser code or localStorage would be exposed to anyone who can inspect the site. A secure server-side API proxy with a private environment secret is required before enabling AI question generation.</div>';
+ return pageShell(html);
+}
+function render(){
+ var content=$('#content');if(!content)return;
+ $$('.nav-btn').forEach(function(b){b.classList.remove('active')});
+ $$('[data-acad-page]').forEach(function(b){b.classList.toggle('active',b.dataset.acadPage===page)});
+ var add=$('#addBtn');if(add)add.style.display='none';
+ $('#breadcrumb').textContent='LabMath / Academic / '+({home:'Overview',books:'HSC books',book:'Book',chapter:'Chapter',olympiad:'Olympiad arena',exam:'Exam attempt',results:'Results',questionbank:'Question bank','academic-settings':'Academic settings'}[page]||page);
+ $('#sidebar').classList.remove('open');
+ if(page==='home')content.innerHTML=renderHome();
+ else if(page==='books')content.innerHTML=renderBooks();
+ else if(page==='book')content.innerHTML=renderBook();
+ else if(page==='chapter')content.innerHTML=renderChapter();
+ else if(page==='olympiad')content.innerHTML=renderOlympiad();
+ else if(page==='exam')content.innerHTML=renderExam();
+ else if(page==='results')content.innerHTML=renderResults();
+ else if(page==='questionbank')content.innerHTML=renderQuestionBank();
+ else if(page==='academic-settings')content.innerHTML=renderSettings();
+ else content.innerHTML=renderHome();
+}
+function go(p){page=p;render()}
+function shuffleForDay(items,key){
+ var list=items.slice(),seed=0;for(var i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
+ function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+ for(var j=list.length-1;j>0;j--){var k=Math.floor(random()*(j+1)),tmp=list[j];list[j]=list[k];list[k]=tmp}
+ return list;
+}
+function startExam(kind,questions,title){
+ if(!questions||!questions.length){notify('There are no questions in this chapter yet. Add questions to the chapter bank first.');return}
+ if(data.activeExam&&!confirm('Replace the unfinished exam? Its saved answers will be discarded.'))return;
+ data.activeExam={id:uid(),kind:kind,title:title,questions:JSON.parse(JSON.stringify(questions)),answers:{},marked:[],index:0,startedAt:Date.now(),sourceDate:new Date().toLocaleDateString('en-CA')};
+ save();page='exam';render();
+}
+function startOlympiad(){
+ var day=new Date().toLocaleDateString('en-CA'),questions=shuffleForDay(OLYMPIAD_BANK,day);
+ startExam('olympiad',questions,'Daily Math Olympiad · '+day);
+}
+function startHsc(chapterId){
+ var b=getBook(selectedBookId),c=getChapter(selectedBookId,chapterId);
+ if(!b||!c)return;
+ var questions=getChapterQuestions(b.id,c.id);
+ startExam('hsc',questions,b.title+' · '+c.title+' Practice');
+}
+function moveExam(delta){var ex=data.activeExam;if(!ex)return;ex.index=Math.max(0,Math.min(ex.questions.length-1,ex.index+delta));save();render()}
+function handleClick(e){
+ var node=e.target.closest('[data-acad-page]');
+ if(node){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();go(node.dataset.acadPage);return}
+ if(e.target.closest('[data-view]')){$$('.nav-btn').forEach(function(b){b.classList.remove('active')});var add=$('#addBtn');if(add)add.style.display='';return}
+ var bookBtn=e.target.closest('[data-acad-book]');
+ if(bookBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();selectedBookId=bookBtn.dataset.acadBook;selectedChapterId=null;showQuestionForm=false;go('book');return}
+ var chapterBtn=e.target.closest('[data-acad-chapter]');
+ if(chapterBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();selectedChapterId=chapterBtn.dataset.acadChapter;showQuestionForm=false;go('chapter');return}
+ var statusBtn=e.target.closest('[data-acad-chapter-status]');
+ if(statusBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var ch=getChapter(selectedBookId,statusBtn.dataset.acadChapterStatus);if(ch){ch.status=statusBtn.dataset.acadStatus;save();render()}return}
+ var topicBtn=e.target.closest('[data-acad-topic-status]');
+ if(topicBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var c=getChapter(selectedBookId,selectedChapterId),t=c&&c.topics.find(function(x){return x.id===topicBtn.dataset.acadTopicStatus});if(t){t.status=t.status==='covered'?'not-started':'covered';save();render()}return}
+ if(e.target.closest('[data-acad-toggle-question-form]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showQuestionForm=!showQuestionForm;render();return}
+ if(e.target.closest('[data-acad-start-olympiad]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startOlympiad();return}
+ var startH=e.target.closest('[data-acad-start-hsc]');
+ if(startH){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startHsc(startH.dataset.acadStartHsc);return}
+ if(e.target.closest('[data-acad-resume]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(data.activeExam)go('exam');return}
+ if(e.target.closest('[data-acad-submit]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();submitExam();return}
+ if(e.target.closest('[data-acad-prev]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();moveExam(-1);return}
+ if(e.target.closest('[data-acad-next]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();moveExam(1);return}
+ var jump=e.target.closest('[data-acad-jump]');
+ if(jump){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(data.activeExam){data.activeExam.index=Number(jump.dataset.acadJump)||0;save();render()}return}
+ var mark=e.target.closest('[data-acad-mark]');
+ if(mark){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var ex=data.activeExam;if(ex){ex.marked=ex.marked||[];var idx=ex.marked.indexOf(mark.dataset.acadMark);if(idx>=0)ex.marked.splice(idx,1);else ex.marked.push(mark.dataset.acadMark);save();render()}return}
+ var result=e.target.closest('[data-acad-result]');
+ if(result){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();data.viewResultId=result.dataset.acadResult;save();go('results');return}
+ var rate=e.target.closest('[data-acad-rate]');
+ if(rate){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var r=data.attempts.find(function(x){return x.id===data.viewResultId});if(r){r.manualScores=r.manualScores||{};r.manualScores[rate.dataset.acadRate]=Number(rate.dataset.acadScore);summarizeResult(r);save();render()}return}
+ var del=e.target.closest('[data-acad-delete-question]');
+ if(del){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(confirm('Remove this question from your local question bank?')){data.questions=data.questions.filter(function(q){return q.id!==del.dataset.acadDeleteQuestion});save();render()}return}
+ if(e.target.closest('[data-acad-export]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();exportAcademic();return}
+ if(e.target.closest('[data-acad-import]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();$('#acadImportFile').click();return}
+}
+function handleInput(e){
+ var ans=e.target.closest('[data-acad-answer]');
+ if(ans&&data.activeExam){data.activeExam.answers[ans.dataset.acadAnswer]=ans.value;save();return}
+}
+function handleChange(e){
+ var ans=e.target.closest('[data-acad-answer]');
+ if(ans&&data.activeExam){data.activeExam.answers[ans.dataset.acadAnswer]=ans.value;save()}
+}
+function handleSubmit(e){
+ var form=e.target.closest('form[data-acad-form]');
+ if(!form)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var fd=new FormData(form),kind=form.dataset.acadForm;
+ if(kind==='topic'){
+  var title=String(fd.get('title')||'').trim(),c=getChapter(selectedBookId,selectedChapterId);
+  if(!c||!title)return;
+  if((c.topics||[]).some(function(t){return t.title.toLowerCase()===title.toLowerCase()})){notify('That topic already exists.');return}
+  c.topics=c.topics||[];c.topics.push({id:uid(),title:title,status:'not-started'});save();render();notify('Topic added.');return;
+ }
+ if(kind==='question'){
+  var prompt=String(fd.get('prompt')||'').trim(),type=String(fd.get('type')||'mcq'),answer=String(fd.get('answer')||'').trim(),solution=String(fd.get('solution')||'').trim();
+  if(!prompt||!answer||!solution){notify('Add the question, answer and solution before saving.');return}
+  var opts=String(fd.get('options')||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+  if(type==='mcq'&&(opts.length<2||!opts.some(function(x){return normAnswer(x)===normAnswer(answer)}))){notify('For MCQ, enter at least two options and make the correct answer match one option exactly.');return}
+  data.questions.push({id:uid(),bookId:String(fd.get('bookId')),chapterId:String(fd.get('chapterId')),topic:String(fd.get('topic')||'').trim(),prompt:prompt,type:type,options:opts,answer:answer,solution:solution,explanation:'Review the concept and compare each step with the solution.',difficulty:String(fd.get('difficulty')||'Moderate'),createdAt:new Date().toISOString()});
+  showQuestionForm=false;save();render();notify('Question saved to the chapter bank.');return;
+ }
+ if(kind==='scoring'){
+  var correct=Number(fd.get('correct')),wrong=Number(fd.get('wrong'));
+  if(!Number.isFinite(correct)||correct<=0||!Number.isFinite(wrong)||wrong>0){notify('Correct points must be positive; incorrect points must be zero or negative.');return}
+  data.scoreCorrect=correct;data.scoreWrong=wrong;save();render();notify('Scoring settings saved.');return;
+ }
+}
+function exportAcademic(){
+ var payload={app:'LevMathAcademic',version:1,exportedAt:new Date().toISOString(),data:data};
+ var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='levmath-academic-backup-'+new Date().toLocaleDateString('en-CA')+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000);notify('Academic backup exported.');
+}
+function importAcademicFile(file){
+ file.text().then(function(txt){var p=JSON.parse(txt);if(!p||p.app!=='LevMathAcademic'||!p.data)throw new Error('This is not a LevMath Academic backup.');if(!confirm('Import this academic backup and replace the academic data in this browser?'))return;data=Object.assign(loadData(),p.data);data.books=mergeBookData(data.books);save();go('home');notify('Academic backup restored.')}).catch(function(err){notify('Import failed: '+err.message)});
+}
+function exportState(){return data}
+function importState(value){if(!value||typeof value!=='object')return;data=Object.assign(loadData(),value);data.books=mergeBookData(data.books);save()}
+function injectNav(){
+ var tools=$('#toolsNav');if(!tools||$('#levMathAcademicNav'))return;
+ tools.insertAdjacentHTML('afterend','<div class="nav-label">Academic</div><nav class="nav-list" id="levMathAcademicNav"><button class="nav-btn" data-acad-page="home"><span class="nav-icon">⌂</span>Academic overview</button><button class="nav-btn" data-acad-page="books"><span class="nav-icon">▤</span>HSC books</button><button class="nav-btn" data-acad-page="olympiad"><span class="nav-icon">∞</span>Math Olympiad</button><button class="nav-btn" data-acad-page="questionbank"><span class="nav-icon">✎</span>Question bank</button><button class="nav-btn" data-acad-page="academic-settings"><span class="nav-icon">⚙</span>Academic settings</button></nav>');
+}
+document.addEventListener('click',handleClick,true);
+document.addEventListener('input',handleInput,true);
+document.addEventListener('change',handleChange,true);
+document.addEventListener('submit',handleSubmit,true);
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='acadImportFile'){var f=e.target.files&&e.target.files[0];if(f)importAcademicFile(f);e.target.value=''}},true);
+injectNav();
+window.LevMathAcademic={exportState:exportState,importState:importState,open:function(){go('home')},version:'1.0.0'};
+if(data.activeExam&&data.activeExam.startedAt){
+ setInterval(function(){var el=$('#acadElapsed');if(el&&data.activeExam)el.textContent=fmtElapsed(Date.now()-data.activeExam.startedAt)},1000);
+}
+})();
