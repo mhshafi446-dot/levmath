@@ -168,7 +168,7 @@ function renderBooks(){
   html+='<button class="acad-card clickable" type="button" data-acad-book="'+escapeHtml(b.id)+'"><div class="acad-book-title"><span class="acad-book-icon">▤</span><span><strong style="font-size:12px">'+escapeHtml(b.title)+'</strong><br><span class="acad-small">'+escapeHtml(b.group)+' · '+b.chapters.length+' chapters/units</span></span></div>'+bookStatus(b)+'<div class="acad-progress" style="margin:12px 0 6px"><span style="width:'+(b.chapters.length?done/b.chapters.length*100:0)+'%"></span></div><div class="acad-small">'+done+' completed</div></button>';
  });
  html+='</div>';
- html+='<div class="acad-ai-note">For subjects marked provisional, compare the chapter list with your currently issued NCTB book. You can add, rename or update chapters and topics from the book view.</div>';
+ html+='<div class="acad-ai-note">For provisional subjects, compare the list with your currently issued NCTB book. You can add custom chapters/sections and manage topics from the book view.</div>';
  return pageShell(html);
 }
 function renderBook(){
@@ -176,6 +176,7 @@ function renderBook(){
  var done=b.chapters.filter(function(c){return c.status==='covered'}).length,percent=Math.round(done/b.chapters.length*100);
  var html=heading(b.group.toUpperCase()+' · '+b.paper,b.title,'Chapter-by-chapter coverage and topic organization.','<button class="btn" data-acad-page="books">← All books</button>');
  html+='<div class="acad-card"><div class="row" style="justify-content:space-between;gap:12px"><div>'+bookStatus(b)+' <span class="acad-pill">'+b.chapters.length+' chapters/units</span></div><strong>'+done+'/'+b.chapters.length+' covered</strong></div><div class="acad-progress" style="margin-top:11px"><span style="width:'+percent+'%"></span></div></div>';
+ html+='<section class="acad-card"><div class="acad-kicker">Customize this paper</div><form class="row" data-acad-form="chapter" style="margin-top:9px"><input class="acad-field grow" name="title" required maxlength="120" placeholder="Add a custom chapter or section"><button class="btn primary" type="submit">Add chapter</button></form></section>';
  html+='<div class="acad-chapter-list">';
  b.chapters.forEach(function(c,i){
   var topics=c.topics||[];
@@ -186,7 +187,7 @@ function renderBook(){
 }
 function renderQuestionForm(b,c){
  var topics=(c.topics||[]).map(function(t){return'<option value="'+escapeHtml(t.title)+'">'+escapeHtml(t.title)+'</option>'}).join('');
- return '<section class="acad-card" style="margin-top:14px"><div class="acad-kicker">Add to question bank</div><h3>New HSC question</h3><form class="acad-form" data-acad-form="question"><input type="hidden" name="bookId" value="'+escapeHtml(b.id)+'"><input type="hidden" name="chapterId" value="'+escapeHtml(c.id)+'"><div><label class="acad-label">Topic (optional)</label><input class="acad-field" name="topic" list="acadTopics" placeholder="Type a topic or choose one"><datalist id="acadTopics">'+topics+'</datalist></div><div><label class="acad-label">Question</label><textarea class="acad-field area" name="prompt" required placeholder="Write the question clearly."></textarea></div><div class="acad-form-grid"><div><label class="acad-label">Answer format</label><select class="acad-field" name="type"><option value="mcq">MCQ</option><option value="number">Numerical answer</option><option value="short">Short answer</option><option value="written">Written / creative</option><option value="proof">Proof / reasoning</option></select></div><div><label class="acad-label">Difficulty</label><select class="acad-field" name="difficulty"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></div></div><div><label class="acad-label">MCQ options (one per line; only for MCQ)</label><textarea class="acad-field" name="options" rows="3" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea></div><div><label class="acad-label">Correct answer / marking points</label><textarea class="acad-field" name="answer" required rows="2" placeholder="For written questions, enter the expected key points."></textarea></div><div><label class="acad-label">Step-by-step solution / explanation</label><textarea class="acad-field area" name="solution" required placeholder="Write the explanation to reveal after the exam."></textarea></div><div class="acad-actions"><button class="btn primary" type="submit">Save question</button><button class="btn" type="button" data-acad-toggle-question-form>Cancel</button></div></form></section>';
+ return '<section class="acad-card" style="margin-top:14px"><div class="acad-kicker">Add to question bank</div><h3>New HSC question</h3><form class="acad-form" data-acad-form="question"><input type="hidden" name="bookId" value="'+escapeHtml(b.id)+'"><input type="hidden" name="chapterId" value="'+escapeHtml(c.id)+'"><div><label class="acad-label">Topic (optional)</label><input class="acad-field" name="topic" list="acadTopics" placeholder="Type a topic or choose one"><datalist id="acadTopics">'+topics+'</datalist></div><div><label class="acad-label">Question</label><textarea class="acad-field area" name="prompt" required placeholder="Write the question clearly."></textarea></div><div class="acad-form-grid"><div><label class="acad-label">Answer format</label><select class="acad-field" name="type"><option value="mcq">MCQ</option><option value="number">Numerical answer</option><option value="short">Short answer</option><option value="written">Written / creative</option><option value="proof">Proof / reasoning</option></select></div><div><label class="acad-label">Difficulty</label><select class="acad-field" name="difficulty"><option>Easy</option><option selected>Moderate</option><option>Hard</option></select></div></div><div class="acad-form-grid"><div><label class="acad-label">Question origin</label><select class="acad-field" name="sourceType"><option value="original">Original / self-written</option><option value="board">Actual board question</option><option value="ai">AI-generated draft</option></select></div><div><label class="acad-label">Source reference (required for board questions)</label><input class="acad-field" name="sourceReference" placeholder="e.g. Dhaka Board 2024 · Paper 1 · CQ 3"></div></div><label class="acad-label"><input type="checkbox" name="sourceVerified" value="1"> I have checked the question, answer and solution.</label><div><label class="acad-label">MCQ options (one per line; only for MCQ)</label><textarea class="acad-field" name="options" rows="3" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea></div><div><label class="acad-label">Correct answer / marking points</label><textarea class="acad-field" name="answer" required rows="2" placeholder="For written questions, enter the expected key points."></textarea></div><div><label class="acad-label">Step-by-step solution / explanation</label><textarea class="acad-field area" name="solution" required placeholder="Write the explanation to reveal after the exam."></textarea></div><div class="acad-actions"><button class="btn primary" type="submit">Save question</button><button class="btn" type="button" data-acad-toggle-question-form>Cancel</button></div></form></section>';
 }
 function renderChapter(){
  var b=getBook(selectedBookId),c=getChapter(selectedBookId,selectedChapterId);if(!b||!c)return renderBooks();
@@ -198,7 +199,7 @@ function renderChapter(){
  html+='<section class="acad-card"><div class="acad-kicker">Chapter practice</div><h3>Build a question set</h3><p class="acad-muted">Questions you add here can be used in untimed practice exams. The system records each attempt and reveals solutions only after submission.</p><div class="acad-actions" style="margin-top:13px"><button class="btn primary" data-acad-start-hsc="'+escapeHtml(c.id)+'">Start chapter practice</button><button class="btn" data-acad-toggle-question-form>Add question</button></div><p class="acad-small" style="margin-top:12px">Objective marking: +'+data.scoreCorrect+' correct / '+data.scoreWrong+' incorrect / 0 skipped.</p></section></div>';
  if(showQuestionForm)html+=renderQuestionForm(b,c);
  html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">Chapter question bank</div><h3>Saved questions ('+qs.length+')</h3></div><button class="btn sm" data-acad-page="questionbank">All questions →</button></div>';
- html+=qs.map(function(q,i){return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(q.topic||'General')+'</span><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Remove</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">No questions in this chapter yet. Add verified questions or original practice items here.</div>';
+ html+=qs.map(function(q,i){return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(q.topic||'General')+'</span><span class="acad-pill">'+escapeHtml(q.sourceType||'original')+'</span><span class="acad-pill '+(q.sourceVerified===false?'provisional':'official')+'">'+(q.sourceVerified===false?'Unverified':'Checked')+'</span><button class="btn sm" data-acad-verify-question="'+escapeHtml(q.id)+'">'+(q.sourceVerified===false?'Mark checked':'Unverify')+'</button><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Remove</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">No questions in this chapter yet. Add verified questions or original practice items here.</div>';
  html+='</section>';
  return pageShell(html);
 }
@@ -207,7 +208,7 @@ function renderQuestionBank(){
  var groups={};data.questions.forEach(function(q){groups[q.bookId]=(groups[q.bookId]||0)+1});
  html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+data.questions.length+'</b><span>Saved questions</span></div><div class="acad-stat"><b>'+Object.keys(groups).length+'</b><span>Papers represented</span></div><div class="acad-stat"><b>'+data.attempts.length+'</b><span>Practice attempts</span></div><div class="acad-stat"><b>Local</b><span>Private browser storage</span></div></div>';
  html+='<div class="acad-card">';
- html+=data.questions.map(function(q,i){var b=getBook(q.bookId),c=getChapter(q.bookId,q.chapterId);return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(b?b.title:'Unknown book')+' · '+escapeHtml(c?c.title:'Unknown chapter')+'</span><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Delete</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">Your HSC question bank is empty. Open a chapter and add your first question.</div>';
+ html+=data.questions.map(function(q,i){var b=getBook(q.bookId),c=getChapter(q.bookId,q.chapterId);return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(b?b.title:'Unknown book')+' · '+escapeHtml(c?c.title:'Unknown chapter')+'</span><span class="acad-pill">'+escapeHtml(q.sourceType||'original')+'</span><span class="acad-pill '+(q.sourceVerified===false?'provisional':'official')+'">'+(q.sourceVerified===false?'Unverified':'Checked')+'</span><button class="btn sm" data-acad-verify-question="'+escapeHtml(q.id)+'">'+(q.sourceVerified===false?'Mark checked':'Unverify')+'</button><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Delete</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">Your HSC question bank is empty. Open a chapter and add your first question.</div>';
  html+='</div><div class="acad-ai-note"><strong>AI integration status:</strong> Not enabled in this static website. A Gemini key must not be put into browser JavaScript or public GitHub files. A small server/Worker with a private environment secret is needed before AI generation can be safely turned on.</div>';
  return pageShell(html);
 }
@@ -345,7 +346,7 @@ function startOlympiad(){
 function startHsc(chapterId){
  var b=getBook(selectedBookId),c=getChapter(selectedBookId,chapterId);
  if(!b||!c)return;
- var questions=getChapterQuestions(b.id,c.id);
+ var questions=getChapterQuestions(b.id,c.id).filter(function(q){return q.sourceVerified!==false});
  startExam('hsc',questions,b.title+' · '+c.title+' Practice');
 }
 function moveExam(delta){var ex=data.activeExam;if(!ex)return;ex.index=Math.max(0,Math.min(ex.questions.length-1,ex.index+delta));save();render()}
@@ -361,6 +362,8 @@ function handleClick(e){
  if(statusBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var ch=getChapter(selectedBookId,statusBtn.dataset.acadChapterStatus);if(ch){ch.status=statusBtn.dataset.acadStatus;save();render()}return}
  var topicBtn=e.target.closest('[data-acad-topic-status]');
  if(topicBtn){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var c=getChapter(selectedBookId,selectedChapterId),t=c&&c.topics.find(function(x){return x.id===topicBtn.dataset.acadTopicStatus});if(t){t.status=t.status==='covered'?'not-started':'covered';save();render()}return}
+ var verify=e.target.closest('[data-acad-verify-question]');
+ if(verify){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var verifyQ=data.questions.find(function(q){return q.id===verify.dataset.acadVerifyQuestion});if(verifyQ){verifyQ.sourceVerified=verifyQ.sourceVerified===false;save();render()}return}
  if(e.target.closest('[data-acad-toggle-question-form]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();showQuestionForm=!showQuestionForm;render();return}
  if(e.target.closest('[data-acad-start-olympiad]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startOlympiad();return}
  var startH=e.target.closest('[data-acad-start-hsc]');
@@ -395,6 +398,12 @@ function handleSubmit(e){
  if(!form)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  var fd=new FormData(form),kind=form.dataset.acadForm;
+ if(kind==='chapter'){
+  var chapterTitle=String(fd.get('title')||'').trim(),bookForChapter=getBook(selectedBookId);
+  if(!bookForChapter||!chapterTitle)return;
+  if(bookForChapter.chapters.some(function(ch){return ch.title.toLowerCase()===chapterTitle.toLowerCase()})){notify('That chapter or section already exists.');return}
+  bookForChapter.chapters.push({id:bookForChapter.id+'-custom-'+uid(),title:chapterTitle,topics:[],status:'not-started',custom:true});save();render();notify('Custom chapter added.');return;
+ }
  if(kind==='topic'){
   var title=String(fd.get('title')||'').trim(),c=getChapter(selectedBookId,selectedChapterId);
   if(!c||!title)return;
@@ -406,7 +415,9 @@ function handleSubmit(e){
   if(!prompt||!answer||!solution){notify('Add the question, answer and solution before saving.');return}
   var opts=String(fd.get('options')||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
   if(type==='mcq'&&(opts.length<2||!opts.some(function(x){return normAnswer(x)===normAnswer(answer)}))){notify('For MCQ, enter at least two options and make the correct answer match one option exactly.');return}
-  data.questions.push({id:uid(),bookId:String(fd.get('bookId')),chapterId:String(fd.get('chapterId')),topic:String(fd.get('topic')||'').trim(),prompt:prompt,type:type,options:opts,answer:answer,solution:solution,explanation:'Review the concept and compare each step with the solution.',difficulty:String(fd.get('difficulty')||'Moderate'),createdAt:new Date().toISOString()});
+  var sourceType=String(fd.get('sourceType')||'original'),sourceReference=String(fd.get('sourceReference')||'').trim(),sourceVerified=fd.get('sourceVerified')==='1';
+  if(sourceType==='board'&&!sourceReference){notify('Add the board, year and question reference before saving an actual board question.');return}
+  data.questions.push({id:uid(),bookId:String(fd.get('bookId')),chapterId:String(fd.get('chapterId')),topic:String(fd.get('topic')||'').trim(),prompt:prompt,type:type,options:opts,answer:answer,solution:solution,explanation:'Review the concept and compare each step with the solution.',difficulty:String(fd.get('difficulty')||'Moderate'),sourceType:sourceType,sourceReference:sourceReference,sourceVerified:sourceVerified,createdAt:new Date().toISOString()});
   showQuestionForm=false;save();render();notify('Question saved to the chapter bank.');return;
  }
  if(kind==='scoring'){
