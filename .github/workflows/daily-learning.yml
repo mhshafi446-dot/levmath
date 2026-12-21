@@ -25,8 +25,8 @@ jobs:
           node-version: "22"
       - name: Generate with Gemini
         env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          PAPER_DATE: \${{ inputs.paper_date }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAPER_DATE: ${{ inputs.paper_date }}
         run: node scripts/generate-daily.js
       - name: Commit daily pack
         run: |
