@@ -45,7 +45,7 @@ async function fetchResearchExcerpt(url){
   const response=await fetch(url,{headers:{"user-agent":"LevMathStudyNotes/1.0"},signal:AbortSignal.timeout(7000)});
   if(!response.ok)return "";
   const html=await response.text();
-  return html.replace(/<script[\s\\S]*?<\/script>/gi," ").replace(/<style[\s\\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim().slice(0,2600);
+  return html.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim().slice(0,2600);
  }catch{return ""}
 }
 const researchContext=await Promise.all(chosen.map(async b=>{
