@@ -83,3 +83,37 @@ LevMath currently runs on GitHub Pages. The academic modules therefore store use
 ## Syllabus status
 
 The official 2026–27 NCTB syllabus PDFs linked in Academic Settings cover Bangla 1st Paper, English 1st Paper and ICT. The Physics, Chemistry, Higher Mathematics, Bangla 2nd Paper and English 2nd Paper structures are reference outlines and are labelled provisional. Update them against the official NCTB/college-issued 2028 curriculum before treating them as final.
+
+
+## Daily AI Olympiad generator (optional)
+
+The daily Olympiad can use a private Gemini-backed Cloudflare Worker. The public GitHub Pages site stores only the Worker URL; it never receives or stores the Gemini API key.
+
+### Deploy the generator
+
+1. Create a Cloudflare account and open **Workers & Pages**.
+2. Create a Worker, or deploy the included files from a local copy of this repository:
+   `cd daily-generator`
+   `npx wrangler deploy`
+3. In the Worker’s **Settings → Variables and Secrets**, add a secret named `GEMINI_API_KEY` with your Gemini API key. Do not add it as a public variable and never paste it into LevMath.
+4. Deploy again after adding the secret if the dashboard asks you to.
+5. Copy the Worker base URL (for example, `https://your-worker.your-subdomain.workers.dev`).
+6. Open LevMath → Academic → Academic settings, paste the base URL into **Cloudflare Worker URL**, save it, then select **Test connection**.
+
+The Worker accepts the LevMath GitHub Pages origin and exposes `GET /health` and `POST /generate`. It requests a structured JSON response from Gemini and rejects a paper unless it contains exactly 30 questions, six at each of five levels, supported answer formats, non-duplicate prompts, and solutions. The site also validates the returned paper before starting the exam.
+
+### Optional shared daily-paper cache
+
+By default, the generated paper is cached in each browser for that date. To serve the same daily paper to different devices, create a Cloudflare KV namespace and bind it to the Worker using the binding name `DAILY_QUESTION_CACHE`. The Worker will then cache each date’s paper for three days.
+
+### Cost and quality safeguards
+
+- Keep the Gemini key as a Worker secret. Cloudflare documents that secrets are encrypted and are available to Worker code through the `env` parameter.
+- Before sharing the endpoint publicly, configure a Cloudflare rate limit for `POST /generate` and monitor Gemini usage. CORS limits browser origins but is not an authentication or abuse-prevention system.
+- Generated mathematics can still contain reasoning or answer errors. Review the solutions before relying on a paper for formal assessment.
+- If generation fails or no endpoint is configured, LevMath falls back to the original curated 30-question starter paper. Exams remain untimed, unlimited-attempt, and reveal solutions after submission.
+
+References:
+- Cloudflare Worker secrets: <https://developers.cloudflare.com/workers/configuration/secrets/>
+- Cloudflare Worker fetch handler: <https://developers.cloudflare.com/workers/runtime-apis/handlers/fetch/>
+- Gemini structured output: <https://ai.google.dev/gemini-api/docs/structured-output>

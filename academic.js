@@ -2,6 +2,9 @@
 (function(){
 'use strict';
 var STORAGE_KEY='levmath_academic_v1';
+var AI_ENDPOINT_KEY='levmath_ai_endpoint_v1';
+var aiEndpoint=localStorage.getItem(AI_ENDPOINT_KEY)||'';
+var isGeneratingDaily=false;
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var escapeHtml=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -129,8 +132,8 @@ function mergeBookData(saved){
 function loadData(){
  try{
   var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)||4,scoreWrong:Number(saved.scoreWrong)||-1};
- }catch(e){console.warn('LevMath Academic data could not be read.',e);return{version:1,books:mergeBookData([]),questions:[],attempts:[],activeExam:null,viewResultId:null,scoreCorrect:4,scoreWrong:-1}}
+  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],dailySets:saved.dailySets&&typeof saved.dailySets==='object'?saved.dailySets:{},activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)||4,scoreWrong:Number(saved.scoreWrong)||-1};
+ }catch(e){console.warn('LevMath Academic data could not be read.',e);return{version:1,books:mergeBookData([]),questions:[],attempts:[],dailySets:{},activeExam:null,viewResultId:null,scoreCorrect:4,scoreWrong:-1}}
 }
 var data=loadData(),page='home',selectedBookId=null,selectedChapterId=null,showQuestionForm=false,toastTimer=null;
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true}catch(e){notify('Academic data could not be saved. Export a backup or remove unused data.');return false}}
@@ -248,11 +251,18 @@ function renderAnalytics(){
  html+='<section class="acad-card"><div class="acad-kicker">Daily history</div><h3>Recent performance</h3>'+(recentRows||'<div class="acad-empty">No submitted exam history yet.</div>')+'</section>';
  return pageShell(html);
 }
+function validateDailySet(qs){
+ if(!Array.isArray(qs)||qs.length!==30)return false;
+ var counts=[0,0,0,0,0],seen={};
+ for(var i=0;i<qs.length;i++){var q=qs[i];if(!q||![1,2,3,4,5].includes(Number(q.level)))return false;counts[Number(q.level)-1]++;if(['mcq','number','written','proof'].indexOf(q.type)<0||!q.prompt||!q.category||!q.answer||!q.solution||!q.explanation)return false;var key=String(q.prompt).trim().toLowerCase();if(seen[key])return false;seen[key]=true;if(q.type==='mcq'&&(!Array.isArray(q.options)||q.options.length<3||q.options.indexOf(q.answer)<0))return false;}
+ return counts.every(function(n){return n===6});
+}
+function testAiEndpoint(){if(!aiEndpoint){notify('Save your Cloudflare Worker URL first.');return}fetch(aiEndpoint.replace(/\/$/,'')+'/health').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(x){notify(x.ok?'Daily question generator connection is working.':'Unexpected health-check response.')}).catch(function(e){notify('Connection test failed: '+e.message)})}
 function renderOlympiad(){
  var last=data.attempts.find(function(a){return a.kind==='olympiad'});
- var today=new Date().toLocaleDateString('en-CA');
- var html=heading('MATH OLYMPIAD','Olympiad arena','The starter set of 30 original problems is available any time; its order is shuffled by date. There is no countdown timer and no attempt limit.','<button class="btn" data-acad-page="hsc">HSC Academic</button>');
- html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Daily challenge · '+escapeHtml(today)+'</div><h3 style="font-size:20px;margin:7px 0">30 mixed problems</h3><p class="acad-muted">Five progressive levels · six questions per level · Number Theory, Algebra, Geometry, Combinatorics, Probability, Sequences, Logic and Inequalities.</p><div class="acad-stat-row" style="margin:12px 0"><div class="acad-stat"><b>30</b><span>Questions</span></div><div class="acad-stat"><b>5</b><span>Difficulty levels</span></div><div class="acad-stat"><b>∞</b><span>Attempts</span></div><div class="acad-stat"><b>0</b><span>Time limit</span></div></div><div class="acad-actions">'+(data.activeExam&&data.activeExam.kind==='olympiad'?'<button class="btn primary" data-acad-resume>Resume current attempt</button>':'<button class="btn primary" data-acad-start-olympiad>Start today’s 30 questions</button>')+'</div><p class="acad-small" style="margin-top:12px">Default scoring: +4 correct · −1 incorrect · 0 skipped. Solutions appear only after you submit.</p></section><section class="acad-card"><div class="acad-kicker">Your performance</div><h3 style="font-size:20px;margin:7px 0">'+(last?last.score+' points':'No attempts yet')+'</h3><p class="acad-muted">'+(last?'Latest attempt · '+fmtDate(last.finishedAt):'Complete your first challenge to start building an Olympiad performance record.')+'</p><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+(last?last.correct:0)+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+(last?last.incorrect:0)+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+(last?last.skipped:0)+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+(last?fmtElapsed(last.elapsedMs):'—')+'</b><span>Elapsed</span></div></div>'+(last?'<button class="btn" style="margin-top:12px" data-acad-result="'+escapeHtml(last.id)+'">Review latest solutions</button>':'')+'</section></div>';
+ var today=new Date().toLocaleDateString('en-CA'),cached=data.dailySets&&data.dailySets[today],dailyLabel=aiEndpoint?(cached?'AI paper ready · cached for today':'AI generation enabled'):'Curated starter paper · configure AI in Settings';
+ var html=heading('MATH OLYMPIAD','Olympiad arena','A fresh 30-question paper can be generated for each date when the secure AI endpoint is connected. The curated starter paper remains available as a fallback.','<button class="btn" data-acad-page="hsc">HSC Academic</button>');
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Daily challenge · '+escapeHtml(today)+'</div><h3 style="font-size:20px;margin:7px 0">30 mixed problems</h3><p class="acad-muted">Five progressive levels · six questions per level · Number Theory, Algebra, Geometry, Combinatorics, Probability, Sequences, Logic and Inequalities.</p><div class="acad-stat-row" style="margin:12px 0"><div class="acad-stat"><b>30</b><span>Questions</span></div><div class="acad-stat"><b>5</b><span>Difficulty levels</span></div><div class="acad-stat"><b>∞</b><span>Attempts</span></div><div class="acad-stat"><b>0</b><span>Time limit</span></div></div><p class="acad-small">'+escapeHtml(dailyLabel)+'</p><div class="acad-actions">'+(data.activeExam&&data.activeExam.kind==='olympiad'?'<button class="btn primary" data-acad-resume>Resume current attempt</button>':'<button class="btn primary" data-acad-start-olympiad '+(isGeneratingDaily?'disabled':'')+'>'+(isGeneratingDaily?'Generating 30 questions…':(aiEndpoint&&!cached?'Generate today’s 30 questions':'Start today’s 30 questions'))+'</button>')+'</div><p class="acad-small" style="margin-top:12px">Default scoring: +4 correct · −1 incorrect · 0 skipped. Solutions appear only after you submit.</p></section><section class="acad-card"><div class="acad-kicker">Your performance</div><h3 style="font-size:20px;margin:7px 0">'+(last?last.score+' points':'No attempts yet')+'</h3><p class="acad-muted">'+(last?'Latest attempt · '+fmtDate(last.finishedAt):'Complete your first challenge to start building an Olympiad performance record.')+'</p><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+(last?last.correct:0)+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+(last?last.incorrect:0)+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+(last?last.skipped:0)+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+(last?fmtElapsed(last.elapsedMs):'—')+'</b><span>Elapsed</span></div></div>'+(last?'<button class="btn" style="margin-top:12px" data-acad-result="'+escapeHtml(last.id)+'">Review latest solutions</button>':'')+'</section></div>';
  html+='<div class="acad-head"><div><div class="acad-kicker">Difficulty ladder</div><h1 style="font-size:19px">Progressive challenge groups</h1><p>The problem types and reasoning become more demanding at each level.</p></div></div><div class="acad-grid">';
  var levels=[['Level 1','Foundations','Arithmetic, simple algebra and geometry'],['Level 2','Core techniques','Modular arithmetic, probability and counting'],['Level 3','Intermediate','Divisibility, identities and combinations'],['Level 4','Advanced','Multi-step patterns, algebra and combinatorics'],['Level 5','Challenge','Proofs, inequalities and number theory']];
  levels.forEach(function(l,i){html+='<div class="acad-card"><div class="acad-kicker">'+l[0]+'</div><h3>'+l[1]+'</h3><p class="acad-muted">'+l[2]+'</p><span class="acad-pill">'+(i+1)+' / 5 · six questions</span></div>'});
@@ -339,14 +349,15 @@ function renderResults(){
  return pageShell(html);
 }
 function renderSettings(){
- var html=heading('ACADEMIC SETTINGS','Assessment & syllabus settings','Adjust scoring and review the data sources used by this version of LevMath Academic.','<button class="btn" data-acad-page="hsc">← Dashboard</button>');
- html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Negative marking</div><h3>Objective scoring</h3><p class="acad-muted">Correct and incorrect objective answers are scored automatically. Written and proof answers are self-assessed after submission.</p><form data-acad-form="scoring" class="acad-form"><div class="acad-form-grid"><div><label class="acad-label">Points for correct</label><input class="acad-field" type="number" step="0.25" name="correct" value="'+data.scoreCorrect+'"></div><div><label class="acad-label">Points for incorrect</label><input class="acad-field" type="number" step="0.25" name="wrong" value="'+data.scoreWrong+'"></div></div><p class="acad-small">Skipped questions always score 0. Current default: +4 / −1 / 0.</p><button class="btn primary" type="submit">Save scoring rule</button></form></section><section class="acad-card"><div class="acad-kicker">Private browser data</div><h3>Export / import academic data</h3><p class="acad-muted">Academic progress, topics, original questions and exam attempts are saved separately and are also included in LevMath\'s full backup.</p><div class="acad-actions"><button class="btn primary" data-acad-export>Export academic data</button><button class="btn" data-acad-import>Import academic data</button><input type="file" id="acadImportFile" accept="application/json,.json" style="display:none"></div><p class="acad-small" style="margin-top:9px">Keep an extra backup before clearing browser data or changing devices.</p></section></div>';
+ var html=heading('ACADEMIC SETTINGS','Assessment & syllabus settings','Adjust scoring, connect optional daily AI question generation and review the data sources used by LevMath Academic.','<button class="btn" data-acad-page="hsc">← Dashboard</button>');
+ html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Negative marking</div><h3>Objective scoring</h3><p class="acad-muted">Correct and incorrect objective answers are scored automatically. Written and proof answers are self-assessed after submission.</p><form data-acad-form="scoring" class="acad-form"><div class="acad-form-grid"><div><label class="acad-label">Points for correct</label><input class="acad-field" type="number" step="0.25" name="correct" value="'+data.scoreCorrect+'"></div><div><label class="acad-label">Points for incorrect</label><input class="acad-field" type="number" step="0.25" name="wrong" value="'+data.scoreWrong+'"></div></div><p class="acad-small">Skipped questions always score 0. Current default: +4 / −1 / 0.</p><button class="btn primary" type="submit">Save scoring rule</button></form></section><section class="acad-card"><div class="acad-kicker">Private browser data</div><h3>Export / import academic data</h3><p class="acad-muted">Academic progress, topics, original questions and exam attempts are saved separately and are also included in LevMath’s full backup.</p><div class="acad-actions"><button class="btn primary" data-acad-export>Export academic data</button><button class="btn" data-acad-import>Import academic data</button><input type="file" id="acadImportFile" accept="application/json,.json" style="display:none"></div><p class="acad-small" style="margin-top:9px">Keep an extra backup before clearing browser data or changing devices.</p></section></div>';
+ html+='<section class="acad-card"><div class="acad-kicker">Daily AI question generator</div><h3>Connect a secure generator</h3><p class="acad-muted">Deploy the included Cloudflare Worker from <code>daily-generator/</code>, add <code>GEMINI_API_KEY</code> as a Worker secret, then paste the Worker base URL below. LevMath stores only this endpoint URL; the Gemini key stays on the Worker.</p><form data-acad-form="ai-endpoint" class="acad-form"><label class="acad-label">Cloudflare Worker URL</label><input class="acad-field" type="url" name="endpoint" value="'+escapeHtml(aiEndpoint)+'" placeholder="https://your-worker.your-subdomain.workers.dev" autocomplete="url"><div class="acad-actions"><button class="btn primary" type="submit">Save generator URL</button><button class="btn" type="button" data-acad-test-ai>Test connection</button><button class="btn" type="button" data-acad-clear-ai>Disconnect</button></div></form><p class="acad-small" style="margin-top:10px">Without a configured endpoint, the original 30-question starter set remains available. Generated papers are cached in this browser by date. For shared daily papers across devices, configure the optional KV cache described in the README.</p><p class="acad-small"><a href="https://github.com/mhshafi446-dot/levmath/tree/main/daily-generator" target="_blank" rel="noopener">Open Worker setup files ↗</a></p></section>';
  html+='<section class="acad-card"><div class="acad-kicker">Syllabus provenance</div><h3>HSC 2028 · 2026–27 session data</h3><p class="acad-muted">The official documents linked here are NCTB prescribed-syllabus documents. Provisional book outlines can be edited and should be checked against the latest books and notices.</p>';
  html+='<div class="acad-question-row"><b>Bangla 1st Paper</b><p>Official NCTB list · prose, poems, novel and drama.</p><a href="'+officialBangla+'" target="_blank" rel="noopener">Open NCTB PDF ↗</a></div>';
  html+='<div class="acad-question-row"><b>English 1st Paper</b><p>Official NCTB list · 12 units and Reading for Pleasure.</p><a href="'+officialEnglish+'" target="_blank" rel="noopener">Open NCTB PDF ↗</a></div>';
  html+='<div class="acad-question-row"><b>ICT</b><p>Official NCTB list · 6 chapters.</p><a href="'+officialICT+'" target="_blank" rel="noopener">Open NCTB PDF ↗</a></div>';
  html+='<div class="acad-question-row"><b>Bangla 2nd, English 2nd, Physics, Chemistry and Higher Mathematics</b><p>Provisional textbook outline in this app; not marked as final official HSC 2028 syllabus.</p></div></section>';
- html+='<div class="acad-ai-note"><strong>AI engine is not connected yet.</strong> This LevMath deployment is static GitHub Pages. A Gemini API key stored in browser code or localStorage would be exposed to anyone who can inspect the site. A secure server-side API proxy with a private environment secret is required before enabling AI question generation.</div>';
+ html+='<div class="acad-ai-note"><strong>Security:</strong> never paste a Gemini API key into LevMath or public JavaScript. Keep it only as a private Cloudflare Worker secret.</div>';
  return pageShell(html);
 }
 function render(){
@@ -381,8 +392,15 @@ function startExam(kind,questions,title){
  data.activeExam={id:uid(),kind:kind,title:title,questions:JSON.parse(JSON.stringify(questions)),answers:{},marked:[],index:0,startedAt:Date.now(),sourceDate:new Date().toLocaleDateString('en-CA')};
  save();page='exam';render();
 }
-function startOlympiad(){
- var day=new Date().toLocaleDateString('en-CA'),questions=shuffleForDay(OLYMPIAD_BANK,day);
+async function startOlympiad(){
+ var day=new Date().toLocaleDateString('en-CA'),questions=data.dailySets&&data.dailySets[day];
+ if(questions&&validateDailySet(questions)){startExam('olympiad',questions,'Daily Math Olympiad · '+day);return}
+ if(aiEndpoint&&!isGeneratingDaily){
+  isGeneratingDaily=true;if(page==='olympiad')render();
+  try{var response=await fetch(aiEndpoint.replace(/\/$/,'')+'/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({date:day,count:30})});var payload=await response.json();if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));if(payload.date!==day||!validateDailySet(payload.questions))throw new Error('The returned paper did not pass the 30-question quality checks.');questions=payload.questions;data.dailySets=data.dailySets||{};data.dailySets[day]=questions;var keys=Object.keys(data.dailySets).sort();while(keys.length>3){delete data.dailySets[keys.shift()]}save();}
+  catch(err){notify('AI generation unavailable: '+err.message+'. Starting the curated practice set instead.');questions=shuffleForDay(OLYMPIAD_BANK,day)}
+  finally{isGeneratingDaily=false}
+ }else if(!questions){questions=shuffleForDay(OLYMPIAD_BANK,day)}
  startExam('olympiad',questions,'Daily Math Olympiad · '+day);
 }
 function startTargetedPractice(category){
@@ -415,6 +433,8 @@ function handleClick(e){
  var practice=e.target.closest('[data-acad-practice-category]');
  if(practice){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startTargetedPractice(practice.dataset.acadPracticeCategory);return}
  if(e.target.closest('[data-acad-start-olympiad]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startOlympiad();return}
+ if(e.target.closest('[data-acad-test-ai]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();testAiEndpoint();return}
+ if(e.target.closest('[data-acad-clear-ai]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();aiEndpoint='';localStorage.removeItem(AI_ENDPOINT_KEY);render();notify('AI generator disconnected.');return}
  var startH=e.target.closest('[data-acad-start-hsc]');
  if(startH){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startHsc(startH.dataset.acadStartHsc);return}
  if(e.target.closest('[data-acad-resume]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(data.activeExam)go('exam');return}
@@ -449,6 +469,11 @@ function handleSubmit(e){
  if(!form)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  var fd=new FormData(form),kind=form.dataset.acadForm;
+ if(kind==='ai-endpoint'){
+  var endpoint=String(fd.get('endpoint')||'').trim().replace(/\/$/,'');
+  if(endpoint){try{var parsed=new URL(endpoint);if(parsed.protocol!=='https:')throw new Error('Use an HTTPS Worker URL.');if(parsed.pathname&&parsed.pathname!=='/')throw new Error('Paste the Worker base URL, not a path.')}catch(err){notify(err.message||'Enter a valid HTTPS Worker URL.');return}}
+  aiEndpoint=endpoint;try{if(endpoint)localStorage.setItem(AI_ENDPOINT_KEY,endpoint);else localStorage.removeItem(AI_ENDPOINT_KEY)}catch(e){}render();notify(endpoint?'Generator URL saved. Test the connection before generating a paper.':'AI generator disconnected.');return;
+ }
  if(kind==='chapter'){
   var chapterTitle=String(fd.get('title')||'').trim(),bookForChapter=getBook(selectedBookId);
   if(!bookForChapter||!chapterTitle)return;
