@@ -244,8 +244,8 @@ function renderAnalytics(){
  html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Mistake analysis</div><h3>Recorded error patterns</h3>';
  html+=Object.keys(x.mistakes).sort(function(a,b){return x.mistakes[b]-x.mistakes[a]}).map(function(k){return'<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="acad-muted">'+escapeHtml(mistakeNames[k]||k)+'</span><b>'+x.mistakes[k]+'</b></div>'}).join('')||'<div class="acad-empty">Label an incorrect answer after review to build this report.</div>';
  html+='</section><section class="acad-card"><div class="acad-kicker">Chapter coverage</div><h3>'+coveragePct()+'% of chapters covered</h3><div class="acad-progress" style="margin:12px 0"><span style="width:'+coveragePct()+'%"></span></div><p class="acad-muted">'+coveredCount()+' of '+allChapters().length+' chapters marked covered.</p><button class="btn" data-acad-page="books">Open syllabus tracker</button></section></div>';
- var recent=Object.keys(x.days).sort().reverse().slice(0,14);
- html+='<section class="acad-card"><div class="acad-kicker">Daily history</div><h3>Recent performance</h3>'+recent.map(function(k){var d=x.days[k];return'<div class="acad-question-row row"><span class="grow"><b>'+k+'</b><br><span class="acad-small">'+d.attempts+' attempts · '+d.correct+' correct · '+d.incorrect+' incorrect</span></span><b>'+d.score+' pts</b></div>'}).join('')||'<div class="acad-empty">No submitted exam history yet.</div>'+'</section>';
+ var recent=Object.keys(x.days).sort().reverse().slice(0,14),recentRows=recent.map(function(k){var d=x.days[k];return'<div class="acad-question-row row"><span class="grow"><b>'+k+'</b><br><span class="acad-small">'+d.attempts+' attempts · '+d.correct+' correct · '+d.incorrect+' incorrect</span></span><b>'+d.score+' pts</b></div>'}).join('');
+ html+='<section class="acad-card"><div class="acad-kicker">Daily history</div><h3>Recent performance</h3>'+(recentRows||'<div class="acad-empty">No submitted exam history yet.</div>')+'</section>';
  return pageShell(html);
 }
 function renderOlympiad(){
