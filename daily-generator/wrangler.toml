@@ -1,0 +1,6 @@
+name = "levmath-daily-olympiad"
+main = "worker.js"
+compatibility_date = "2026-12-21"
+
+# Optional: bind a Cloudflare KV namespace as DAILY_QUESTION_CACHE
+# to cache one shared 30-question paper per date.
