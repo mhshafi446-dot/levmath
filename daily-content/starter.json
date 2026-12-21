@@ -1,0 +1,509 @@
+{
+  "date": "starter",
+  "timezone": "Asia/Dhaka",
+  "generatedAt": "2026-12-21T00:00:00.000Z",
+  "provider": "LevMath curated starter",
+  "model": "human-authored seed",
+  "provenance": "Starter questions are original LevMath practice, not official board, MIT, Harvard or Olympiad questions. References are further reading only.",
+  "packs": [
+    {
+      "bookId": "bangla-1",
+      "bookName": "Bangla 1st Paper",
+      "subject": "Bangla",
+      "chapterIndex": 0,
+      "chapter": "গদ্য ও প্রবন্ধ",
+      "topic": "পাঠ অনুধাবন",
+      "note": {
+        "title": "গদ্য পাঠ বোঝার কৌশল",
+        "content": "প্রথমে অনুচ্ছেদের মূল বক্তব্য ধরো। এরপর লেখকের উদ্দেশ্য, গুরুত্বপূর্ণ শব্দ এবং উদাহরণ চিহ্নিত করো।\nনিজের ভাষায় ২–৩ বাক্যে সারাংশ লেখার চেষ্টা করো।\nসাধারণ ভুল: মূল বক্তব্য না বুঝে পুরো অনুচ্ছেদ মুখস্থ করা।",
+        "references": [
+          {
+            "title": "NCTB HSC curriculum",
+            "url": "https://nctb.gov.bd/",
+            "kind": "Official curriculum"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-bn1-1",
+          "type": "short",
+          "difficulty": "Easy",
+          "topic": "পাঠ অনুধাবন",
+          "prompt": "কোনো গদ্যাংশের মূলভাব বলতে কী বোঝায়?",
+          "options": [],
+          "answer": "গদ্যাংশে লেখক যে প্রধান বক্তব্য বা কেন্দ্রীয় ধারণা প্রকাশ করেন, সেটিই মূলভাব।",
+          "solution": "গদ্যাংশটি মনোযোগ দিয়ে পড়ে বারবার প্রকাশিত ধারণা এবং উপসংহার খুঁজে নিতে হয়। সেগুলো সংক্ষেপে নিজের ভাষায় প্রকাশ করাই মূলভাব।",
+          "explanation": "মূলভাব হলো লেখার কেন্দ্রীয় বার্তা।"
+        },
+        {
+          "id": "seed-bn1-2",
+          "type": "written",
+          "difficulty": "Moderate",
+          "topic": "সারাংশ",
+          "prompt": "একটি অনুচ্ছেদের সারাংশ লেখার সময় কোন তিনটি বিষয় খেয়াল রাখবে?",
+          "options": [],
+          "answer": "মূল বক্তব্য, অপ্রয়োজনীয় উদাহরণ বাদ দেওয়া, নিজের ভাষায় সংক্ষিপ্ত প্রকাশ।",
+          "solution": "প্রথমে কেন্দ্রীয় বক্তব্য শনাক্ত করো; তারপর পুনরাবৃত্তি ও অতিরিক্ত উদাহরণ বাদ দাও; শেষে মূল অর্থ অক্ষুণ্ণ রেখে নিজের ভাষায় সংক্ষেপে লেখো।",
+          "explanation": "সারাংশ ছোট হলেও মূল অর্থ যেন বদলে না যায়।"
+        }
+      ]
+    },
+    {
+      "bookId": "bangla-2",
+      "bookName": "Bangla 2nd Paper",
+      "subject": "Bangla",
+      "chapterIndex": 0,
+      "chapter": "ব্যাকরণ ও ভাষা",
+      "topic": "শুদ্ধ বাক্য",
+      "note": {
+        "title": "শুদ্ধ বাক্য নির্মাণ",
+        "content": "শুদ্ধ বাক্যে কর্তা ও ক্রিয়ার সামঞ্জস্য, যথাযথ শব্দচয়ন এবং সঠিক বানান জরুরি। বাক্য লেখার পর একবার পড়ে দেখো অর্থ পরিষ্কার কি না।\nসাধারণ ভুল: কথ্য রূপকে প্রমিত লিখিত রূপে না বদলানো।",
+        "references": [
+          {
+            "title": "NCTB HSC curriculum",
+            "url": "https://nctb.gov.bd/",
+            "kind": "Official curriculum"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-bn2-1",
+          "type": "mcq",
+          "difficulty": "Easy",
+          "topic": "প্রমিত ভাষা",
+          "prompt": "প্রমিত লিখিত বাংলায় কোন বাক্যটি শুদ্ধ?",
+          "options": [
+            "আমি বিদ্যালয়ে যাই।",
+            "আমি স্কুলে যায়।",
+            "আমি বিদ্যালয়ে যাও।",
+            "আমি বিদ্যালয় যাইতেছে।"
+          ],
+          "answer": "আমি বিদ্যালয়ে যাই।",
+          "solution": "'আমি' কর্তার সঙ্গে 'যাই' ক্রিয়ার রূপটি সামঞ্জস্যপূর্ণ এবং বাক্যটি প্রমিত।",
+          "explanation": "কর্তা ও ক্রিয়ার পুরুষ-সামঞ্জস্য বজায় রাখতে হয়।"
+        },
+        {
+          "id": "seed-bn2-2",
+          "type": "short",
+          "difficulty": "Moderate",
+          "topic": "বাক্য",
+          "prompt": "সরল বাক্য কাকে বলে?",
+          "options": [],
+          "answer": "যে বাক্যে একটি মাত্র সমাপিকা ক্রিয়া থাকে এবং একটি স্বাধীন ভাব প্রকাশ পায় তাকে সরল বাক্য বলে।",
+          "solution": "সরল বাক্যে সাধারণত একটি স্বাধীন clause থাকে; যেমন: 'পাখি আকাশে উড়ে।'",
+          "explanation": "বাক্যের গঠন দেখে সরল, জটিল ও যৌগিক বাক্য আলাদা করা যায়।"
+        }
+      ]
+    },
+    {
+      "bookId": "english-1",
+      "bookName": "English 1st Paper",
+      "subject": "English",
+      "chapterIndex": 0,
+      "chapter": "Reading comprehension",
+      "topic": "Main idea",
+      "note": {
+        "title": "Finding the main idea",
+        "content": "Read the passage once for its overall meaning. On the second reading, identify repeated ideas, the topic sentence and the writer’s purpose.\nA good summary keeps the central message and removes minor examples.\nCommon mistake: choosing one interesting detail instead of the whole passage.",
+        "references": [
+          {
+            "title": "British Council LearnEnglish",
+            "url": "https://learnenglish.britishcouncil.org/",
+            "kind": "Reading reference"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-en1-1",
+          "type": "mcq",
+          "difficulty": "Easy",
+          "topic": "Reading",
+          "prompt": "What is the main idea of a passage?",
+          "options": [
+            "Its central message",
+            "The longest sentence",
+            "A minor example",
+            "The final word"
+          ],
+          "answer": "Its central message",
+          "solution": "The main idea is the central point that the whole passage develops.",
+          "explanation": "Details support the main idea; they are not the main idea themselves."
+        },
+        {
+          "id": "seed-en1-2",
+          "type": "short",
+          "difficulty": "Moderate",
+          "topic": "Inference",
+          "prompt": "What is an inference in reading comprehension?",
+          "options": [],
+          "answer": "A conclusion drawn from clues in the text and reasonable background knowledge.",
+          "solution": "Readers combine textual evidence with logical reasoning to understand something the writer implies rather than states directly.",
+          "explanation": "An inference must be supported by evidence from the passage."
+        }
+      ]
+    },
+    {
+      "bookId": "english-2",
+      "bookName": "English 2nd Paper",
+      "subject": "English",
+      "chapterIndex": 0,
+      "chapter": "Grammar and language use",
+      "topic": "Subject-verb agreement",
+      "note": {
+        "title": "Subject–verb agreement",
+        "content": "A singular subject usually takes a singular present-tense verb; a plural subject takes a plural verb. The real subject, not a nearby noun, controls the verb.\nExample: 'The list of topics is useful.'\nCommon mistake: matching the verb with the noun closest to it.",
+        "references": [
+          {
+            "title": "Purdue OWL — Grammar",
+            "url": "https://owl.purdue.edu/owl/general_writing/grammar/index.html",
+            "kind": "Grammar reference"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-en2-1",
+          "type": "mcq",
+          "difficulty": "Easy",
+          "topic": "Agreement",
+          "prompt": "Choose the correct verb: 'The student ___ ready.'",
+          "options": [
+            "are",
+            "is",
+            "were",
+            "be"
+          ],
+          "answer": "is",
+          "solution": "'The student' is a singular subject, so the singular verb 'is' is correct.",
+          "explanation": "Identify the grammatical subject before choosing the verb."
+        },
+        {
+          "id": "seed-en2-2",
+          "type": "short",
+          "difficulty": "Moderate",
+          "topic": "Tense",
+          "prompt": "Change into the past simple: 'She writes a letter.'",
+          "options": [],
+          "answer": "She wrote a letter.",
+          "solution": "The past simple form of 'write' is the irregular verb 'wrote'.",
+          "explanation": "Learn common irregular verb forms rather than adding -ed to every verb."
+        }
+      ]
+    },
+    {
+      "bookId": "ict",
+      "bookName": "ICT",
+      "subject": "ICT",
+      "chapterIndex": 2,
+      "chapter": "Number systems and digital devices",
+      "topic": "Binary numbers",
+      "note": {
+        "title": "Binary number system",
+        "content": "The binary system uses only 0 and 1 and has base 2. Each position represents a power of 2.\nExample: (101)₂ = 1×4 + 0×2 + 1×1 = 5₁₀.\nCommon mistake: reading binary digits as decimal place values.",
+        "references": [
+          {
+            "title": "MDN Web Docs",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+            "kind": "Computing reference"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-ict-1",
+          "type": "number",
+          "difficulty": "Easy",
+          "topic": "Binary",
+          "prompt": "Convert (101)₂ to decimal.",
+          "options": [],
+          "answer": "5",
+          "solution": "(101)₂ = 1×2² + 0×2¹ + 1×2⁰ = 4 + 0 + 1 = 5.",
+          "explanation": "Use powers of 2 from right to left, starting with 2⁰."
+        },
+        {
+          "id": "seed-ict-2",
+          "type": "number",
+          "difficulty": "Moderate",
+          "topic": "Binary",
+          "prompt": "Write decimal 10 in binary.",
+          "options": [],
+          "answer": "1010",
+          "solution": "10 = 8 + 2 = 1×2³ + 0×2² + 1×2¹ + 0×2⁰, so the binary form is 1010.",
+          "explanation": "Express the decimal number as a sum of powers of 2."
+        }
+      ]
+    },
+    {
+      "bookId": "physics-1",
+      "bookName": "Physics 1st Paper",
+      "subject": "Physics",
+      "chapterIndex": 1,
+      "chapter": "ভেক্টর",
+      "topic": "Vector components",
+      "note": {
+        "title": "Vector components",
+        "content": "A vector can be resolved into perpendicular components. If a vector A makes angle θ with the positive x-axis, then Ax = A cos θ and Ay = A sin θ.\nExample: a 10 N vector at 30° has Ax ≈ 8.66 N and Ay = 5 N.\nCommon mistake: swapping sine and cosine when the angle is measured from the x-axis.",
+        "references": [
+          {
+            "title": "MIT OCW — Classical Mechanics",
+            "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+            "kind": "University course resource"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-p1-1",
+          "type": "number",
+          "difficulty": "Easy",
+          "topic": "Components",
+          "prompt": "A 10 N vector makes an angle of 0° with the positive x-axis. What is its x-component?",
+          "options": [],
+          "answer": "10 N",
+          "solution": "Ax = A cos θ = 10 cos 0° = 10 N.",
+          "explanation": "A vector along the x-axis has its full magnitude in the x-component."
+        },
+        {
+          "id": "seed-p1-2",
+          "type": "number",
+          "difficulty": "Moderate",
+          "topic": "Components",
+          "prompt": "A 10 N vector makes an angle of 30° with the positive x-axis. Find its y-component.",
+          "options": [],
+          "answer": "5 N",
+          "solution": "Ay = A sin θ = 10 sin 30° = 10×0.5 = 5 N.",
+          "explanation": "The vertical component is opposite the angle measured from the x-axis."
+        }
+      ]
+    },
+    {
+      "bookId": "physics-2",
+      "bookName": "Physics 2nd Paper",
+      "subject": "Physics",
+      "chapterIndex": 2,
+      "chapter": "চল তড়িৎ",
+      "topic": "Ohm's law",
+      "note": {
+        "title": "Ohm’s law",
+        "content": "For an ohmic conductor at constant physical conditions, V = IR. Voltage V is measured in volts, current I in amperes and resistance R in ohms.\nExample: 6 V across 3 Ω gives I = 6/3 = 2 A.\nCommon mistake: mixing up the units or rearranging the formula incorrectly.",
+        "references": [
+          {
+            "title": "Khan Academy — Physics",
+            "url": "https://www.khanacademy.org/science/physics",
+            "kind": "Concept explanations"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-p2-1",
+          "type": "number",
+          "difficulty": "Easy",
+          "topic": "Ohm's law",
+          "prompt": "A 4 Ω resistor carries a current of 2 A. Find the voltage across it.",
+          "options": [],
+          "answer": "8 V",
+          "solution": "V = IR = 2×4 = 8 V.",
+          "explanation": "Multiply current by resistance to find voltage."
+        },
+        {
+          "id": "seed-p2-2",
+          "type": "number",
+          "difficulty": "Moderate",
+          "topic": "Ohm's law",
+          "prompt": "A 12 V battery is connected across a 6 Ω resistor. Find the current.",
+          "options": [],
+          "answer": "2 A",
+          "solution": "I = V/R = 12/6 = 2 A.",
+          "explanation": "Rearrange Ohm's law to I = V/R."
+        }
+      ]
+    },
+    {
+      "bookId": "chemistry-1",
+      "bookName": "Chemistry 1st Paper",
+      "subject": "Chemistry",
+      "chapterIndex": 1,
+      "chapter": "মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন",
+      "topic": "Periodic trends",
+      "note": {
+        "title": "Periodic trends",
+        "content": "Across a period, effective nuclear charge generally increases and atomic radius tends to decrease. Down a group, additional electron shells generally increase atomic radius.\nCommon mistake: confusing trends across a period with trends down a group.",
+        "references": [
+          {
+            "title": "OpenStax Chemistry 2e",
+            "url": "https://openstax.org/details/books/chemistry-2e",
+            "kind": "Open textbook"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-c1-1",
+          "type": "mcq",
+          "difficulty": "Easy",
+          "topic": "Periodic table",
+          "prompt": "Across a period from left to right, what generally happens to atomic radius?",
+          "options": [
+            "It decreases",
+            "It increases",
+            "It stays exactly constant",
+            "It becomes zero"
+          ],
+          "answer": "It decreases",
+          "solution": "Effective nuclear charge generally increases across a period, pulling electrons closer to the nucleus.",
+          "explanation": "This is a general periodic trend for atomic radius."
+        },
+        {
+          "id": "seed-c1-2",
+          "type": "short",
+          "difficulty": "Moderate",
+          "topic": "Periodic table",
+          "prompt": "Why does atomic radius generally increase down a group?",
+          "options": [],
+          "answer": "Each step down adds an occupied electron shell, placing the outer electrons farther from the nucleus.",
+          "solution": "Although nuclear charge also increases, the additional shells and shielding generally increase the size of the atom.",
+          "explanation": "Remember the role of electron shells and shielding."
+        }
+      ]
+    },
+    {
+      "bookId": "chemistry-2",
+      "bookName": "Chemistry 2nd Paper",
+      "subject": "Chemistry",
+      "chapterIndex": 0,
+      "chapter": "পরিবেশ রসায়ন",
+      "topic": "Air pollution",
+      "note": {
+        "title": "Air pollution basics",
+        "content": "Air pollution occurs when harmful gases or particles enter the atmosphere at concentrations that affect people, ecosystems or materials. Sources include transport, industry and burning fuels.\nCommon mistake: assuming every atmospheric gas is a pollutant; concentration and effects matter.",
+        "references": [
+          {
+            "title": "OpenStax Chemistry 2e",
+            "url": "https://openstax.org/details/books/chemistry-2e",
+            "kind": "Open textbook"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-c2-1",
+          "type": "short",
+          "difficulty": "Easy",
+          "topic": "Air pollution",
+          "prompt": "What is an air pollutant?",
+          "options": [],
+          "answer": "A substance in the air at a concentration that can harm health, ecosystems or materials.",
+          "solution": "A pollutant may be a gas, liquid droplet or solid particle. Its concentration and effects determine its significance.",
+          "explanation": "A substance's presence alone does not always mean it is pollution."
+        },
+        {
+          "id": "seed-c2-2",
+          "type": "written",
+          "difficulty": "Moderate",
+          "topic": "Air pollution",
+          "prompt": "Give two ways to reduce air pollution in a city.",
+          "options": [],
+          "answer": "Improve public transport and reduce emissions from vehicles and industries.",
+          "solution": "Reliable public transport can reduce the number of individual vehicles. Cleaner industrial processes and emission controls reduce pollutants released into the air.",
+          "explanation": "Prevention at the source is often more effective than treating pollution later."
+        }
+      ]
+    },
+    {
+      "bookId": "math-1",
+      "bookName": "Higher Mathematics 1st Paper",
+      "subject": "Mathematics",
+      "chapterIndex": 0,
+      "chapter": "ম্যাট্রিক্স ও নির্ণায়ক",
+      "topic": "Matrix addition",
+      "note": {
+        "title": "Matrix addition and determinants",
+        "content": "Two matrices can be added only when they have the same order. Add corresponding entries.\nExample: [[1,2],[3,4]] + [[2,0],[1,5]] = [[3,2],[4,9]].\nFor a 2×2 matrix [[a,b],[c,d]], the determinant is ad − bc.\nCommon mistake: adding matrices of different dimensions.",
+        "references": [
+          {
+            "title": "MIT OpenCourseWare — Mathematics",
+            "url": "https://ocw.mit.edu/courses/mathematics/",
+            "kind": "University course resource"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-m1-1",
+          "type": "number",
+          "difficulty": "Easy",
+          "topic": "Determinant",
+          "prompt": "Find the determinant of [[2,0],[0,3]].",
+          "options": [],
+          "answer": "6",
+          "solution": "For [[a,b],[c,d]], det = ad − bc. Thus 2×3 − 0×0 = 6.",
+          "explanation": "For a 2×2 matrix, multiply the main diagonal and subtract the other diagonal product."
+        },
+        {
+          "id": "seed-m1-2",
+          "type": "written",
+          "difficulty": "Moderate",
+          "topic": "Matrix addition",
+          "prompt": "Can a 2×3 matrix be added to a 3×2 matrix? Explain.",
+          "options": [],
+          "answer": "No. Matrix addition requires both matrices to have the same order.",
+          "solution": "The corresponding entries can be added only if both matrices have the same number of rows and columns. A 2×3 and a 3×2 matrix have different orders.",
+          "explanation": "Check dimensions before performing matrix addition."
+        }
+      ]
+    },
+    {
+      "bookId": "math-2",
+      "bookName": "Higher Mathematics 2nd Paper",
+      "subject": "Mathematics",
+      "chapterIndex": 0,
+      "chapter": "বাস্তব সংখ্যা ও অসমতা",
+      "topic": "Linear inequalities",
+      "note": {
+        "title": "Solving linear inequalities",
+        "content": "Solve an inequality much like an equation. The important exception: multiplying or dividing both sides by a negative number reverses the inequality sign.\nExample: −2x > 6 gives x < −3.\nCommon mistake: forgetting to reverse the sign after division by a negative number.",
+        "references": [
+          {
+            "title": "Khan Academy — Algebra",
+            "url": "https://www.khanacademy.org/math/algebra",
+            "kind": "Concept explanations"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "seed-m2-1",
+          "type": "mcq",
+          "difficulty": "Easy",
+          "topic": "Inequalities",
+          "prompt": "Solve x + 3 < 8.",
+          "options": [
+            "x < 5",
+            "x > 5",
+            "x < 11",
+            "x > 11"
+          ],
+          "answer": "x < 5",
+          "solution": "Subtract 3 from both sides: x < 8 − 3, so x < 5.",
+          "explanation": "Adding or subtracting the same number does not reverse the inequality sign."
+        },
+        {
+          "id": "seed-m2-2",
+          "type": "short",
+          "difficulty": "Moderate",
+          "topic": "Inequalities",
+          "prompt": "Solve −2x > 6.",
+          "options": [],
+          "answer": "x < −3",
+          "solution": "Divide both sides by −2 and reverse the inequality sign: x < −3.",
+          "explanation": "Multiplication or division by a negative number reverses the inequality."
+        }
+      ]
+    }
+  ],
+  "olympiad": []
+}
