@@ -1,0 +1,89 @@
+
+/* LevMath Academic layer — additive styles only */
+.acad-wrap{display:grid;gap:16px;min-width:0}
+.acad-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:5px 0 4px}
+.acad-head h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1.2px;margin:5px 0}
+.acad-head p{font-size:11px;color:var(--muted);margin:0;max-width:700px}
+.acad-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.acad-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acad-card{min-width:0;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),var(--surface));border-radius:17px;padding:15px}
+.acad-card.clickable{cursor:pointer;transition:.18s}
+.acad-card.clickable:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.acad-card h3{font-size:13px;margin:0 0 6px}
+.acad-muted{font-size:10px;color:var(--muted);line-height:1.65}
+.acad-small{font-size:9px;color:var(--soft)}
+.acad-kicker{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:var(--cyan);font-weight:900}
+.acad-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.acad-stat{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px}
+.acad-stat b{display:block;font-size:23px;letter-spacing:-1px}
+.acad-stat span{font-size:9px;color:var(--muted)}
+.acad-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 8px;font-size:8px;font-weight:900;color:var(--muted);background:var(--surface)}
+.acad-pill.official{color:var(--lime);border-color:#739e3c66}
+.acad-pill.provisional{color:var(--orange);border-color:#c58a4866}
+.acad-pill.good{color:var(--lime)}
+.acad-pill.warn{color:var(--orange)}
+.acad-progress{height:7px;border-radius:99px;background:var(--panel3);overflow:hidden}
+.acad-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.acad-book-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.acad-book-icon{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;background:var(--panel3);font-size:18px;color:var(--cyan);flex:none}
+.acad-chapter-list{display:grid;gap:8px}
+.acad-chapter{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.acad-chapter-num{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);font:11px "DM Mono",monospace;color:var(--cyan)}
+.acad-chapter-title{font-size:10px;font-weight:900;line-height:1.5}
+.acad-chapter-topics{font-size:8px;color:var(--muted);margin-top:3px}
+.acad-topic-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acad-topic{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:5px 8px;font-size:8px}
+.acad-status{display:flex;gap:5px;flex-wrap:wrap}
+.acad-status button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font-size:8px;padding:6px 8px}
+.acad-status button.active{border-color:var(--cyan);background:var(--panel3);color:var(--ink)}
+.acad-form{display:grid;gap:10px}
+.acad-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acad-label{display:block;font-size:9px;color:var(--muted);font-weight:800;margin-bottom:5px}
+.acad-field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--bg);color:var(--ink);font:10px/1.5 Manrope,system-ui,sans-serif}
+.acad-field:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.acad-field.area{min-height:90px;resize:vertical}
+.acad-empty{border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);font-size:10px}
+.acad-question-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.acad-question-row:last-child{border-bottom:0}
+.acad-question-row b{font-size:10px}
+.acad-question-row p{font-size:10px;line-height:1.6;margin:5px 0;color:var(--muted)}
+.acad-exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:13px;align-items:start}
+.acad-exam-main{min-width:0}
+.acad-exam-q{padding:19px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.acad-exam-q h2{font-size:16px;line-height:1.7;margin:9px 0 16px;white-space:pre-wrap}
+.acad-q-options{display:grid;gap:8px}
+.acad-option{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:11px;background:var(--surface);padding:11px;font-size:10px;cursor:pointer}
+.acad-option:has(input:checked){border-color:var(--cyan);background:var(--panel2)}
+.acad-option input{accent-color:var(--cyan);margin-top:2px}
+.acad-exam-side{position:sticky;top:14px}
+.acad-number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.acad-num{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font:10px "DM Mono",monospace}
+.acad-num.current{outline:2px solid var(--cyan);color:var(--ink)}
+.acad-num.answered{background:#1d4d5266;color:var(--lime);border-color:#5ee7f466}
+.acad-num.marked{box-shadow:inset 0 -3px var(--orange)}
+.acad-exam-controls{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acad-answer-box{margin-top:14px}
+.acad-answer-box .acad-field{min-height:44px}
+.acad-result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.acad-result-stat{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:11px}
+.acad-result-stat b{display:block;font-size:20px}
+.acad-result-stat span{font-size:8px;color:var(--muted)}
+.acad-review-item{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;margin:10px 0}
+.acad-review-item h3{font-size:11px;line-height:1.6;white-space:pre-wrap;margin:7px 0}
+.acad-review-item p{font-size:9px;color:var(--muted);line-height:1.7;margin:7px 0}
+.acad-review-label{display:inline-block;font-size:8px;font-weight:900;border-radius:99px;padding:4px 7px;background:var(--panel3);color:var(--muted)}
+.acad-review-label.correct{color:var(--lime)}
+.acad-review-label.wrong{color:var(--red)}
+.acad-review-label.manual{color:var(--orange)}
+.acad-solution{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.acad-solution strong{font-size:9px;color:var(--cyan)}
+.acad-rate{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.acad-rate button{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--surface);color:var(--muted);font-size:8px}
+.acad-rate button.active{border-color:var(--cyan);color:var(--lime)}
+.acad-ai-note{border:1px solid #c58a4855;background:linear-gradient(120deg,#a9681815,transparent);border-radius:13px;padding:12px;font-size:9px;color:var(--muted);line-height:1.7}
+.acad-ai-note strong{color:var(--orange)}
+.acad-back{font-size:9px;color:var(--cyan);font-weight:800;cursor:pointer;background:none;border:0;padding:0}
+@media(max-width:950px){.acad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.acad-exam-layout{grid-template-columns:minmax(0,1fr) 210px}}
+@media(max-width:700px){.acad-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.acad-grid,.acad-grid.two{grid-template-columns:1fr}.acad-exam-layout{grid-template-columns:1fr}.acad-exam-side{position:static}.acad-number-grid{grid-template-columns:repeat(10,1fr)}.acad-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.acad-form-grid{grid-template-columns:1fr}.acad-chapter{grid-template-columns:32px minmax(0,1fr)}.acad-chapter>.acad-status{grid-column:2}.acad-chapter>.acad-status button{flex:1}}
+@media(max-width:420px){.acad-number-grid{grid-template-columns:repeat(6,1fr)}.acad-exam-q{padding:13px}.acad-head{align-items:flex-start}.acad-stat b{font-size:20px}}
