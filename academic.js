@@ -215,7 +215,7 @@ function renderQuestionBank(){
 function renderOlympiad(){
  var last=data.attempts.find(function(a){return a.kind==='olympiad'});
  var today=new Date().toLocaleDateString('en-CA');
- var html=heading('MATH OLYMPIAD','Olympiad arena','A new daily practice set is available whenever you open the challenge. There is no countdown timer and there is no attempt limit.','<button class="btn" data-acad-page="hsc">HSC Academic</button>');
+ var html=heading('MATH OLYMPIAD','Olympiad arena','The starter set of 30 original problems is available any time; its order is shuffled by date. There is no countdown timer and no attempt limit.','<button class="btn" data-acad-page="hsc">HSC Academic</button>');
  html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Daily challenge · '+escapeHtml(today)+'</div><h3 style="font-size:20px;margin:7px 0">30 mixed problems</h3><p class="acad-muted">Five progressive levels · six questions per level · Number Theory, Algebra, Geometry, Combinatorics, Probability, Sequences, Logic and Inequalities.</p><div class="acad-stat-row" style="margin:12px 0"><div class="acad-stat"><b>30</b><span>Questions</span></div><div class="acad-stat"><b>5</b><span>Difficulty levels</span></div><div class="acad-stat"><b>∞</b><span>Attempts</span></div><div class="acad-stat"><b>0</b><span>Time limit</span></div></div><div class="acad-actions">'+(data.activeExam&&data.activeExam.kind==='olympiad'?'<button class="btn primary" data-acad-resume>Resume current attempt</button>':'<button class="btn primary" data-acad-start-olympiad>Start today’s 30 questions</button>')+'</div><p class="acad-small" style="margin-top:12px">Default scoring: +4 correct · −1 incorrect · 0 skipped. Solutions appear only after you submit.</p></section><section class="acad-card"><div class="acad-kicker">Your performance</div><h3 style="font-size:20px;margin:7px 0">'+(last?last.score+' points':'No attempts yet')+'</h3><p class="acad-muted">'+(last?'Latest attempt · '+fmtDate(last.finishedAt):'Complete your first challenge to start building an Olympiad performance record.')+'</p><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+(last?last.correct:0)+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+(last?last.incorrect:0)+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+(last?last.skipped:0)+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+(last?fmtElapsed(last.elapsedMs):'—')+'</b><span>Elapsed</span></div></div>'+(last?'<button class="btn" style="margin-top:12px" data-acad-result="'+escapeHtml(last.id)+'">Review latest solutions</button>':'')+'</section></div>';
  html+='<div class="acad-head"><div><div class="acad-kicker">Difficulty ladder</div><h1 style="font-size:19px">Progressive challenge groups</h1><p>The problem types and reasoning become more demanding at each level.</p></div></div><div class="acad-grid">';
  var levels=[['Level 1','Foundations','Arithmetic, simple algebra and geometry'],['Level 2','Core techniques','Modular arithmetic, probability and counting'],['Level 3','Intermediate','Divisibility, identities and combinations'],['Level 4','Advanced','Multi-step patterns, algebra and combinatorics'],['Level 5','Challenge','Proofs, inequalities and number theory']];
@@ -268,15 +268,16 @@ function summarizeResult(r){
   else if(objectiveCorrect(q,a))correct++;else incorrect++;
  });
  r.correct=correct;r.incorrect=incorrect;r.skipped=skipped;r.manualPending=manualPending;r.manualAnswered=manualAnswered;
- r.score=correct*Number(r.scoreCorrect||4)+incorrect*Number(r.scoreWrong||-1)+manualScore;
- r.maxScore=r.questions.length*Number(r.scoreCorrect||4);
+ var correctPoints=Number.isFinite(Number(r.scoreCorrect))?Number(r.scoreCorrect):4,wrongPoints=Number.isFinite(Number(r.scoreWrong))?Number(r.scoreWrong):-1;
+ r.score=correct*correctPoints+incorrect*wrongPoints+manualScore;
+ r.maxScore=r.questions.length*correctPoints;
  return r;
 }
 function submitExam(){
  var ex=data.activeExam;if(!ex)return;
  if(!confirm('Submit this attempt? Correct answers and full solutions will become visible after submission.'))return;
  var result={id:uid(),kind:ex.kind,title:ex.title,questions:ex.questions,answers:ex.answers,marked:ex.marked||[],manualScores:{},scoreCorrect:data.scoreCorrect,scoreWrong:data.scoreWrong,startedAt:ex.startedAt,finishedAt:new Date().toISOString(),elapsedMs:Date.now()-ex.startedAt,sourceDate:ex.sourceDate||''};
- summarizeResult(result);data.attempts.unshift(result);data.attempts=data.attempts.slice(0,100);data.viewResultId=result.id;data.activeExam=null;save();page='results';render();
+ summarizeResult(result);data.attempts.unshift(result);data.viewResultId=result.id;data.activeExam=null;save();page='results';render();
 }
 function renderResults(){
  var r=data.attempts.find(function(a){return a.id===data.viewResultId})||data.attempts[0];if(!r)return renderOlympiad();summarizeResult(r);save();
