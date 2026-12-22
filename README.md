@@ -184,3 +184,29 @@ The Worker keeps the Gemini key server-side. It exposes `POST /generate-hsc-set`
 ### Protect the Gemini Worker
 
 The Worker applies a best-effort per-IP hourly throttle (15 uncached HSC sets and 5 uncached Olympiad papers per hour in a Worker isolate). This is only a secondary guard: isolates do not share in-memory counters, and CORS is not authentication. Before using a billable Gemini key, also create a Cloudflare dashboard **Rate Limiting** rule for the Worker's `/generate` and `/generate-hsc-set` routes. Keep the Gemini key in the Cloudflare Worker secret store; never paste it into `academic.js`, `index.html`, or any committed file.
+
+
+## Expanded HSC practice bank and visual refresh
+
+The Academic workspace now offers **Set 1–3,000 for every HSC chapter**, with **30 questions per set**. Each generated set targets 9 Easy, 15 Moderate and 6 Challenging questions, balanced across 4–8 chapter topic labels. Question types are selected to suit the subject and include MCQ, numerical, short-answer, written and proof/reasoning questions. Every question includes an answer, worked solution and concept explanation; safe SVG diagrams are supplied when a visual genuinely helps.
+
+### Important: 3,000 available sets are not 3,000 pre-generated sets
+
+The 3,000 set numbers are available in the chapter selector, but the entire bank is **generated on demand**. When a student selects a set, the Worker creates that one 30-question paper, validates it, and stores it in Cloudflare KV if configured. Reopening the same set reuses the cached version. This avoids committing hundreds of thousands of generated questions and avoids spending Gemini quota on sets that may never be attempted. It does not silently claim that all 3,000 sets have already been generated.
+
+### Custom exam duration
+
+Before each chapter-set attempt, choose Untimed or a duration from 15 to 180 minutes. A default duration can also be saved in Academic Settings. The exam shows elapsed and remaining time and submits automatically when the timer reaches zero. Existing answers continue to autosave.
+
+### Workspace themes
+
+Academic Settings now offers three persistent palettes:
+- **Aurora Glass** — midnight blue, cyan and violet.
+- **Nebula** — deep purple, magenta and cool blue.
+- **Paper Studio** — warm light surfaces and teal accents.
+
+The palettes apply to the website's shared page background and CSS theme variables, not only to the question cards. Motion is reduced when the device requests reduced motion.
+
+### Updated Worker
+
+The Worker endpoint remains `POST /generate-hsc-set`, now requiring `setNumber` from 1 to 3,000 and `questionCount: 30`. The validation schema and difficulty targets were updated to 30 questions. Redeploy the Worker after merging this branch so the website and API agree.
