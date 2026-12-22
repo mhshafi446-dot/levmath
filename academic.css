@@ -87,3 +87,17 @@
 @media(max-width:950px){.acad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.acad-exam-layout{grid-template-columns:minmax(0,1fr) 210px}}
 @media(max-width:700px){.acad-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.acad-grid,.acad-grid.two{grid-template-columns:1fr}.acad-exam-layout{grid-template-columns:1fr}.acad-exam-side{position:static}.acad-number-grid{grid-template-columns:repeat(10,1fr)}.acad-result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.acad-form-grid{grid-template-columns:1fr}.acad-chapter{grid-template-columns:32px minmax(0,1fr)}.acad-chapter>.acad-status{grid-column:2}.acad-chapter>.acad-status button{flex:1}}
 @media(max-width:420px){.acad-number-grid{grid-template-columns:repeat(6,1fr)}.acad-exam-q{padding:13px}.acad-head{align-items:flex-start}.acad-stat b{font-size:20px}}
+
+/* Chapter question-set selector and safe generated diagrams */
+.acad-set-card{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),var(--surface));}
+.acad-set-card h3{font-size:16px;margin:5px 0}
+.acad-set-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;margin-top:12px}
+.acad-set-controls label{grid-column:1/-1;margin:0}
+.acad-set-controls select{min-width:0}
+.acad-set-controls .btn{min-height:39px}
+.acad-question-topic{font-size:9px;color:var(--cyan);font-weight:800;margin:8px 0}
+.acad-diagram{margin:13px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.acad-diagram-frame{display:flex;justify-content:center;align-items:center;min-height:90px;max-width:100%;overflow:hidden}
+.acad-diagram-frame svg{display:block;width:100%;max-width:640px;height:auto;max-height:320px}
+.acad-diagram figcaption{font-size:9px;color:var(--muted);text-align:center;line-height:1.5;margin-top:7px}
+@media(max-width:700px){.acad-set-controls{grid-template-columns:1fr}.acad-set-controls label{grid-column:1}.acad-set-controls .btn{width:100%}}
