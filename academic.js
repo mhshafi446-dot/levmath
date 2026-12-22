@@ -132,7 +132,7 @@ function mergeBookData(saved){
 function loadData(){
  try{
   var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],dailySets:saved.dailySets&&typeof saved.dailySets==='object'?saved.dailySets:{},hscSets:saved.hscSets&&typeof saved.hscSets==='object'?saved.hscSets:{},activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)||4,scoreWrong:Number(saved.scoreWrong)||-1};
+  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],dailySets:saved.dailySets&&typeof saved.dailySets==='object'?saved.dailySets:{},hscSets:saved.hscSets&&typeof saved.hscSets==='object'?saved.hscSets:{},activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)>0?Number(saved.scoreCorrect):4,scoreWrong:saved.scoreWrong!==undefined&&Number.isFinite(Number(saved.scoreWrong))&&Number(saved.scoreWrong)<=0?Number(saved.scoreWrong):-1};
  }catch(e){console.warn('LevMath Academic data could not be read.',e);return{version:1,books:mergeBookData([]),questions:[],attempts:[],dailySets:{},activeExam:null,viewResultId:null,scoreCorrect:4,scoreWrong:-1}}
 }
 var data=loadData(),page='home',selectedBookId=null,selectedChapterId=null,selectedSetNumber=1,showQuestionForm=false,toastTimer=null,isGeneratingHscSet=false;
