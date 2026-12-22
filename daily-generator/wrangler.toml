@@ -2,5 +2,10 @@ name = "levmath-daily-olympiad"
 main = "worker.js"
 compatibility_date = "2026-12-21"
 
-# Optional: bind a Cloudflare KV namespace as DAILY_QUESTION_CACHE
-# to cache one shared 30-question paper per date.
+# Recommended: create a KV namespace with:
+#   npx wrangler kv namespace create DAILY_QUESTION_CACHE
+# Then paste the namespace ID below. Use the same namespace for daily Olympiad
+# caching and the persistent 200 × 50 HSC chapter-set bank.
+# [[kv_namespaces]]
+# binding = "DAILY_QUESTION_CACHE"
+# id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
