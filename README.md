@@ -179,3 +179,8 @@ The Worker keeps the Gemini key server-side. It exposes `POST /generate-hsc-set`
 - Diagrams are generated as simple SVG and sanitized in the browser before display. Unsupported or unsafe SVG elements are discarded.
 - AI answers and explanations can still contain mistakes. Review any important result against your textbook or a trusted reference.
 
+
+
+### Protect the Gemini Worker
+
+The Worker applies a best-effort per-IP hourly throttle (15 uncached HSC sets and 5 uncached Olympiad papers per hour in a Worker isolate). This is only a secondary guard: isolates do not share in-memory counters, and CORS is not authentication. Before using a billable Gemini key, also create a Cloudflare dashboard **Rate Limiting** rule for the Worker's `/generate` and `/generate-hsc-set` routes. Keep the Gemini key in the Cloudflare Worker secret store; never paste it into `academic.js`, `index.html`, or any committed file.
