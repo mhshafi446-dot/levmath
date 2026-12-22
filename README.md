@@ -144,3 +144,38 @@ If the workflow cannot push its generated file, check **Settings → Actions →
 - AI-generated mathematics and notes can contain mistakes. Check answers and explanations against the textbook and trusted sources.
 
 The generator uses Gemini structured JSON output and validates paper coverage, question counts, difficulty distribution, MCQ options and solutions before publishing. A failed run does not replace the current daily file.
+
+
+## HSC chapter bank: 200 sets × 50 questions
+
+Every listed HSC chapter now exposes **Set 1–200**. Each set contains exactly **50 original, topic-tagged questions**, with a balanced difficulty target of 15 Easy, 25 Moderate and 10 Challenging questions. The generator returns answers, step-by-step solutions, concise explanations and a diagram when a visual genuinely helps (for example, vectors, graphs, geometry, waves, optics or circuits).
+
+### How the sets are stored
+
+The full bank is intentionally generated **on demand**, not committed as a giant static JSON file. The current HSC outline contains about 98 chapters; pre-generating 200 × 50 for every chapter would mean roughly **980,000 questions**. On first use, the Worker creates the selected set and validates its 50 questions, topic coverage, difficulty balance, MCQ options and explanations. Later requests for the same chapter and set number reuse the Cloudflare KV copy.
+
+The browser keeps a small recent cache (three sets per chapter) to avoid filling local storage. For a durable shared bank across sessions and devices, configure the KV binding below. Without KV, generated sets still work but the browser only retains its recent local cache.
+
+### Deploy the updated question generator
+
+1. Open a terminal in the repository's `daily-generator` directory.
+2. Make sure the Cloudflare Worker has a private secret named `GEMINI_API_KEY`. Do not put this key in the website, GitHub source files, or a public Actions variable.
+3. Create a Cloudflare KV namespace if you do not already have one:
+   `npx wrangler kv namespace create DAILY_QUESTION_CACHE`
+4. Copy the returned namespace ID into `daily-generator/wrangler.toml` under `[[kv_namespaces]]`, with binding name exactly `DAILY_QUESTION_CACHE`. If you already use a KV namespace for the Olympiad cache, you can bind that same namespace.
+5. Deploy the updated Worker:
+   `npx wrangler deploy`
+6. In LevMath, open **Academic → Academic settings**, paste the Worker base URL, select **Save Worker URL**, then **Test connection**. The health check should report support for HSC chapter sets.
+7. Open an HSC paper, choose a chapter, select a set number from 1 to 200, and press **Load / generate**.
+
+The Worker keeps the Gemini key server-side. It exposes `POST /generate-hsc-set` for HSC and preserves `POST /generate` for the Math Olympiad paper. HSC sets are cached by paper, chapter and set number. The Worker currently uses the Gemini 3.5 Flash-Lite model and rejects malformed or incomplete sets rather than silently publishing them.
+
+### Question quality and marking
+
+- HSC question text is generated as original practice; it is not represented as an official board question or copied from a textbook.
+- Every question is tagged to one of the chapter's 4–8 topic labels. Chapters without a topic list receive generated topic labels, which are added to the chapter checklist.
+- MCQs, numeric and short-answer questions can be marked automatically. Written and proof responses remain available for self-assessment against the model answer, because automatic marking of free-form reasoning can be unreliable.
+- The existing untimed exam, autosaved answers, negative marking, unlimited attempts and post-submission solutions remain in place.
+- Diagrams are generated as simple SVG and sanitized in the browser before display. Unsupported or unsafe SVG elements are discarded.
+- AI answers and explanations can still contain mistakes. Review any important result against your textbook or a trusted reference.
+
