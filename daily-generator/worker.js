@@ -1,5 +1,31 @@
 const SITE_ORIGIN = "https://mhshafi446-dot.github.io";
 
+// Best-effort isolate-local throttle. Also configure a Cloudflare dashboard
+// Rate Limiting rule because Worker isolates do not share this in-memory map.
+const generationWindows = new Map();
+function generationRateLimited(request, endpoint, limit) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return false;
+  const now = Date.now();
+  const key = endpoint + "|" + ip;
+  let window = generationWindows.get(key);
+  if (!window || now - window.startedAt >= 60 * 60 * 1000) {
+    window = { startedAt: now, count: 0 };
+  }
+  if (window.count >= limit) {
+    generationWindows.set(key, window);
+    return true;
+  }
+  window.count++;
+  generationWindows.set(key, window);
+  if (generationWindows.size > 5000) {
+    for (const [k, value] of generationWindows) {
+      if (now - value.startedAt >= 60 * 60 * 1000) generationWindows.delete(k);
+    }
+  }
+  return false;
+}
+
 function json(data, status = 200, origin = SITE_ORIGIN) {
   return new Response(JSON.stringify(data), {
     status,
@@ -76,7 +102,7 @@ function validHscSet(pack) {
   return difficulty.Easy === 15 && difficulty.Moderate === 25 && difficulty.Challenging === 10;
 }
 
-async function generateHscSet(body, env) {
+async function generateHscSet(body, env, request) {
   const bookId = typeof body.bookId === "string" ? body.bookId : "";
   const chapterId = typeof body.chapterId === "string" ? body.chapterId : "";
   const chapter = typeof body.chapter === "string" ? body.chapter.trim() : "";
@@ -106,6 +132,10 @@ async function generateHscSet(body, env) {
     } catch (error) {
       console.error("HSC KV read failed:", error);
     }
+  }
+
+  if (generationRateLimited(request, "/generate-hsc-set", 15)) {
+    return json({ error: "This network has reached the hourly HSC set-generation limit. Please try again later." }, 429);
   }
 
   const language = bookId.startsWith("bangla-")
@@ -257,13 +287,13 @@ export default {
       return json({ ok: true, service: "LevMath practice generator", capabilities: ["olympiad", "hsc-chapter-sets"], hscSets: { setsPerChapter: 200, questionsPerSet: 50 } });
     }
     if (request.method !== "POST" || !["/generate", "/generate-hsc-set"].includes(url.pathname)) {
-      return json({ error: "Use POST /generate." }, 404);
+      return json({ error: "Use POST /generate or POST /generate-hsc-set." }, 404);
     }
     if (!env.GEMINI_API_KEY) return json({ error: "The Worker is missing its GEMINI_API_KEY secret." }, 503);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid JSON request." }, 400); }
-    if (url.pathname === "/generate-hsc-set") return generateHscSet(body, env);
+    if (url.pathname === "/generate-hsc-set") return generateHscSet(body, env, request);
     const date = typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : "";
     if (!date) return json({ error: "A valid YYYY-MM-DD date is required." }, 400);
 
@@ -271,6 +301,10 @@ export default {
     if (env.DAILY_QUESTION_CACHE) {
       const cached = await env.DAILY_QUESTION_CACHE.get(cacheKey, "json");
       if (cached && validSet(cached.questions)) return json(cached);
+    }
+
+    if (generationRateLimited(request, "/generate", 5)) {
+      return json({ error: "This network has reached the hourly Olympiad generation limit. Please try again later." }, 429);
     }
 
     const prompt = [
