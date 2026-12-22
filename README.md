@@ -154,7 +154,7 @@ Every listed HSC chapter now exposes **Set 1–200**. Each set contains exactly 
 
 The full bank is intentionally generated **on demand**, not committed as a giant static JSON file. The current HSC outline contains about 98 chapters; pre-generating 200 × 50 for every chapter would mean roughly **980,000 questions**. On first use, the Worker creates the selected set and validates its 50 questions, topic coverage, difficulty balance, MCQ options and explanations. Later requests for the same chapter and set number reuse the Cloudflare KV copy.
 
-The browser keeps a small recent cache (three sets per chapter) to avoid filling local storage. For a durable shared bank across sessions and devices, configure the KV binding below. Without KV, generated sets still work but the browser only retains its recent local cache.
+The browser keeps only the three most recently used sets across all chapters to avoid filling local storage. For a durable shared bank across sessions and devices, configure the KV binding below. Without KV, generated sets still work but the browser only retains its recent local cache.
 
 ### Deploy the updated question generator
 
