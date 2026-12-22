@@ -154,7 +154,7 @@ async function generateHscSet(body, env, request) {
     "Paper: " + bookName + ". Subject: " + subject + ". Chapter: " + chapter + ".",
     "Write question text in " + language + ". Keep the level appropriate to HSC first-year/second-year learning, and test understanding and application rather than memorisation alone.",
     "Chapter topics to cover evenly: " + suppliedTopics,
-    "Return 4 to 8 precise topic labels in the topics array. Every question must have exactly one topic field copied verbatim from that returned list. Distribute the 50 questions across the topics as evenly as possible; avoid leaving any topic untested.",
+    "Return 4 to 8 precise topic labels in the topics array. Every question must have exactly one topic field copied verbatim from that returned list. Distribute all 30 questions across the topics as evenly as possible; avoid leaving any topic untested.",
     "Difficulty distribution must be exact: 9 Easy, 15 Moderate, 6 Challenging. " + formatMix,
     "Every question must be self-contained, unambiguous and original. Do not copy or closely paraphrase any textbook, guidebook, board-paper or contest question. These are AI-generated practice questions, not official board questions.",
     "For each MCQ give exactly four distinct options and set answer to exactly one option. Numerical answers should be exact and include units where needed. Short answers should have one clear expected response. Written/proof questions should include key marking points in answer.",
