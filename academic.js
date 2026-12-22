@@ -370,8 +370,10 @@ function renderQuestionDiagram(q){
 function cacheHscSet(chapterId,setNumber,pack){
  data.hscSets=data.hscSets||{};var bucket=data.hscSets[chapterId]||(data.hscSets[chapterId]={});
  pack.lastUsedAt=Date.now();bucket[String(setNumber)]=pack;
- var keys=Object.keys(bucket).sort(function(a,b){return(Number(bucket[b].lastUsedAt)||0)-(Number(bucket[a].lastUsedAt)||0)});
- keys.slice(3).forEach(function(k){delete bucket[k]});
+ var all=[];Object.keys(data.hscSets).forEach(function(ch){Object.keys(data.hscSets[ch]||{}).forEach(function(k){all.push({chapter:ch,key:k,time:Number(data.hscSets[ch][k].lastUsedAt)||0})})});
+ all.sort(function(a,b){return b.time-a.time});
+ all.slice(3).forEach(function(item){delete data.hscSets[item.chapter][item.key]});
+ Object.keys(data.hscSets).forEach(function(ch){if(!Object.keys(data.hscSets[ch]||{}).length)delete data.hscSets[ch]});
 }
 function currentQuestions(){return data.activeExam?data.activeExam.questions||[]:[]}
 function isManual(q){return q.type==='written'||q.type==='proof'}
