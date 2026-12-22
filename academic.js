@@ -245,12 +245,12 @@ function renderChapter(){
  return pageShell(html);
 }
 function renderQuestionBank(){
- var html=heading('HSC ACADEMIC','Question bank','Your own chapter questions are stored locally. AI-generated questions will be added only after a secure server-side integration is configured.','<button class="btn" data-acad-page="books">Browse chapters</button>');
+ var html=heading('HSC ACADEMIC','Question bank','Browse your saved questions and generated chapter sets. Each chapter provides 200 selectable sets of 50 original, topic-wise practice questions.','<button class="btn" data-acad-page="books">Browse chapters</button>');
  var groups={};data.questions.forEach(function(q){groups[q.bookId]=(groups[q.bookId]||0)+1});
  html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+data.questions.length+'</b><span>Saved questions</span></div><div class="acad-stat"><b>'+Object.keys(groups).length+'</b><span>Papers represented</span></div><div class="acad-stat"><b>'+data.attempts.length+'</b><span>Practice attempts</span></div><div class="acad-stat"><b>Local</b><span>Private browser storage</span></div></div>';
  html+='<div class="acad-card">';
  html+=data.questions.map(function(q,i){var b=getBook(q.bookId),c=getChapter(q.bookId,q.chapterId);return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(b?b.title:'Unknown book')+' · '+escapeHtml(c?c.title:'Unknown chapter')+'</span><span class="acad-pill">'+escapeHtml(q.sourceType||'original')+'</span><span class="acad-pill '+(q.sourceVerified===false?'provisional':'official')+'">'+(q.sourceVerified===false?'Unverified':'Checked')+'</span><button class="btn sm" data-acad-verify-question="'+escapeHtml(q.id)+'">'+(q.sourceVerified===false?'Mark checked':'Unverify')+'</button><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Delete</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">Your HSC question bank is empty. Open a chapter and add your first question.</div>';
- html+='</div><div class="acad-ai-note"><strong>AI integration status:</strong> Not enabled in this static website. A Gemini key must not be put into browser JavaScript or public GitHub files. A small server/Worker with a private environment secret is needed before AI generation can be safely turned on.</div>';
+ html+='</div><div class="acad-ai-note"><strong>Secure generation:</strong> The Cloudflare Worker keeps the Gemini API key private. A small recent cache is saved in this browser; with the <code>DAILY_QUESTION_CACHE</code> KV binding, generated sets are retained centrally and can be reused from other devices.</div>';
  return pageShell(html);
 }
 function analyticsRows(){
@@ -530,7 +530,7 @@ async function startHscSet(chapterId,setNumber){
   if(payload.cacheMode!=='shared')notify('Set '+n+' is ready and saved in this browser. Enable the Worker KV cache to keep all 200 sets shared across devices.');
   startExam('hsc',payload.questions,b.title+' · '+c.title+' · Set '+n);
  }catch(err){notify('Could not prepare Set '+n+': '+err.message);if(page==='chapter')render()}
- finally{isGeneratingHscSet=false}
+ finally{isGeneratingHscSet=false;if(page==='chapter')render()}
 }
 function moveExam(delta){var ex=data.activeExam;if(!ex)return;ex.index=Math.max(0,Math.min(ex.questions.length-1,ex.index+delta));save();render()}
 function handleClick(e){
