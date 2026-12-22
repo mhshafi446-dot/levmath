@@ -3,6 +3,8 @@
 'use strict';
 var STORAGE_KEY='levmath_academic_v1';
 var AI_ENDPOINT_KEY='levmath_ai_endpoint_v1';
+ var THEME_KEY='levmath_academic_theme_v1';
+ var academicTheme=localStorage.getItem(THEME_KEY)||'aurora';
 var aiEndpoint=localStorage.getItem(AI_ENDPOINT_KEY)||'';
 var isGeneratingDaily=false;
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -132,10 +134,12 @@ function mergeBookData(saved){
 function loadData(){
  try{
   var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],dailySets:saved.dailySets&&typeof saved.dailySets==='object'?saved.dailySets:{},hscSets:saved.hscSets&&typeof saved.hscSets==='object'?saved.hscSets:{},activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)>0?Number(saved.scoreCorrect):4,scoreWrong:saved.scoreWrong!==undefined&&Number.isFinite(Number(saved.scoreWrong))&&Number(saved.scoreWrong)<=0?Number(saved.scoreWrong):-1};
- }catch(e){console.warn('LevMath Academic data could not be read.',e);return{version:1,books:mergeBookData([]),questions:[],attempts:[],dailySets:{},activeExam:null,viewResultId:null,scoreCorrect:4,scoreWrong:-1}}
+  return{version:1,books:mergeBookData(saved.books),questions:Array.isArray(saved.questions)?saved.questions:[],attempts:Array.isArray(saved.attempts)?saved.attempts:[],dailySets:saved.dailySets&&typeof saved.dailySets==='object'?saved.dailySets:{},hscSets:saved.hscSets&&typeof saved.hscSets==='object'?saved.hscSets:{},activeExam:saved.activeExam||null,viewResultId:saved.viewResultId||null,scoreCorrect:Number(saved.scoreCorrect)>0?Number(saved.scoreCorrect):4,scoreWrong:saved.scoreWrong!==undefined&&Number.isFinite(Number(saved.scoreWrong))&&Number(saved.scoreWrong)<=0?Number(saved.scoreWrong):-1,examDurationMinutes:Number.isFinite(Number(saved.examDurationMinutes))?Math.max(0,Math.min(600,Number(saved.examDurationMinutes))):0};
+ }catch(e){console.warn('LevMath Academic data could not be read.',e);return{version:1,books:mergeBookData([]),questions:[],attempts:[],dailySets:{},activeExam:null,viewResultId:null,scoreCorrect:4,scoreWrong:-1,examDurationMinutes:0}}
 }
 var data=loadData(),page='home',selectedBookId=null,selectedChapterId=null,selectedSetNumber=1,showQuestionForm=false,toastTimer=null,isGeneratingHscSet=false;
+ function applyAcademicTheme(){document.body.setAttribute('data-acad-theme',academicTheme)}
+ applyAcademicTheme();
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));return true}catch(e){notify('Academic data could not be saved. Export a backup or remove unused data.');return false}}
 function notify(message){var el=$('#toast');if(el){el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},3200)}}
 function getBook(id){return data.books.find(function(b){return b.id===id})}
@@ -232,12 +236,12 @@ function renderChapter(){
  var b=getBook(selectedBookId),c=getChapter(selectedBookId,selectedChapterId);if(!b||!c)return renderBooks();
  var qs=getChapterQuestions(b.id,c.id);
  var html=heading(b.title,c.title,'Manage topics, track learning and collect questions for practice.','<button class="btn" data-acad-book="'+escapeHtml(b.id)+'">← '+escapeHtml(b.paper)+'</button>');
- var setBucket=data.hscSets&&data.hscSets[c.id]||{};selectedSetNumber=Math.max(1,Math.min(200,Number(selectedSetNumber)||1));var setOptions='';for(var sn=1;sn<=200;sn++){var isCached=!!setBucket[String(sn)];setOptions+='<option value="'+sn+'" '+(sn===selectedSetNumber?'selected':'')+'>Set '+sn+(isCached?' · saved on this device':'')+'</option>'}
+ var setBucket=data.hscSets&&data.hscSets[c.id]||{};selectedSetNumber=Math.max(1,Math.min(3000,Number(selectedSetNumber)||1));
  html+='<div class="acad-card"><div class="acad-kicker">Chapter status</div><div class="acad-status" style="margin-top:9px">'+['not-started','in-progress','covered'].map(function(s){return'<button class="'+(c.status===s?'active':'')+'" data-acad-status="'+s+'" data-acad-chapter-status="'+escapeHtml(c.id)+'">'+statusNames[s]+'</button>'}).join('')+'</div><p class="acad-small" style="margin:10px 0 0">Questions in this chapter: '+qs.length+' · Topics: '+(c.topics||[]).length+'</p></div>';
  html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Topics</div><h3>Topic checklist</h3><form class="row" data-acad-form="topic" style="margin:10px 0"><input class="acad-field grow" name="title" required maxlength="100" placeholder="Add a topic, e.g. Determinants"><button class="btn primary" type="submit">Add</button></form>';
  html+='<div class="acad-chapter-list">'+((c.topics||[]).map(function(t,i){return'<div class="acad-chapter"><div class="acad-chapter-num">'+(i+1)+'</div><div><div class="acad-chapter-title">'+escapeHtml(t.title)+'</div><div class="acad-small">'+statusNames[t.status||'not-started']+'</div></div><button class="btn sm" data-acad-topic-status="'+escapeHtml(t.id)+'">'+(t.status==='covered'?'Reopen':'Mark done')+'</button></div>'}).join('')||'<div class="acad-empty">No topics yet. Add topic names from your textbook.</div>')+'</div></section>';
  html+='<section class="acad-card"><div class="acad-kicker">Chapter practice</div><h3>Build a question set</h3><p class="acad-muted">Questions you add here can be used in untimed practice exams. The system records each attempt and reveals solutions only after submission.</p><div class="acad-actions" style="margin-top:13px"><button class="btn primary" data-acad-start-hsc="'+escapeHtml(c.id)+'">Start chapter practice</button><button class="btn" data-acad-toggle-question-form>Add question</button></div><p class="acad-small" style="margin-top:12px">Objective marking: +'+data.scoreCorrect+' correct / '+data.scoreWrong+' incorrect / 0 skipped.</p></section></div>';
- html+='<section class="acad-card acad-set-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">Chapter exam sets</div><h3>200 topic-wise sets · 50 questions each</h3></div><span class="acad-pill">'+Object.keys(setBucket).length+' cached here</span></div><p class="acad-muted">Choose any set from 1 to 200. Each set covers the chapter topics, has 50 questions, answers and step-by-step explanations. A set is created when first opened; a configured Cloudflare KV cache keeps it ready for later visits and other devices.</p><div class="acad-set-controls"><label class="acad-label" for="acadSetNumber">Select set</label><select class="acad-field" id="acadSetNumber">'+setOptions+'</select><button class="btn primary" type="button" data-acad-start-hsc-set="'+escapeHtml(c.id)+'" '+(isGeneratingHscSet?'disabled':'')+'>'+(isGeneratingHscSet?'Preparing 50 questions…':(setBucket[String(selectedSetNumber)]?'Start saved Set '+selectedSetNumber:'Load / generate Set '+selectedSetNumber))+'</button></div><p class="acad-small">Difficulty mix: 15 Easy · 25 Moderate · 10 Challenging. Diagrams are included when a question needs one.</p></section>';
+ html+='<section class="acad-card acad-set-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">Chapter exam sets</div><h3>3,000 topic-wise sets · 30 questions each</h3></div><span class="acad-pill">'+Object.keys(setBucket).length+' cached here</span></div><p class="acad-muted">Choose any set from 1 to 3,000. Each set contains 30 topic-wise questions, answers and step-by-step explanations. A set is created when first opened; a configured Cloudflare KV cache keeps it ready for later visits and other devices.</p><div class="acad-set-controls"><label class="acad-label" for="acadSetNumber">Select set (1–3,000)</label><input class="acad-field" id="acadSetNumber" type="number" min="1" max="3000" step="1" value="'+selectedSetNumber+'" aria-label="Set number from 1 to 3000"><label class="acad-label" for="acadSetDuration">Time limit</label><select class="acad-field" id="acadSetDuration">'+[0,15,20,30,40,45,60,75,90,120,150,180].map(function(m){return'<option value="'+m+'" '+(Number(data.examDurationMinutes)===m?'selected':'')+'>'+(m?m+' minutes':'Untimed')+'</option>'}).join('')+'</select><button class="btn primary" type="button" data-acad-start-hsc-set="'+escapeHtml(c.id)+'" '+(isGeneratingHscSet?'disabled':'')+'>'+(isGeneratingHscSet?'Preparing 30 questions…':(setBucket[String(selectedSetNumber)]?'Start saved Set '+selectedSetNumber:'Load / generate Set '+selectedSetNumber))+'</button></div><p class="acad-small">Difficulty mix: 9 Easy · 15 Moderate · 6 Challenging. You can customize the time for each attempt. Diagrams are included when a question needs one.</p></section>';
  if(showQuestionForm)html+=renderQuestionForm(b,c);
  html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">Chapter question bank</div><h3>Saved questions ('+qs.length+')</h3></div><button class="btn sm" data-acad-page="questionbank">All questions →</button></div>';
  html+=qs.map(function(q,i){return'<div class="acad-question-row"><div class="row"><b>'+(i+1)+'. '+escapeHtml(q.type.toUpperCase())+'</b><span class="acad-pill">'+escapeHtml(q.difficulty||'Moderate')+'</span><span class="acad-small">'+escapeHtml(q.topic||'General')+'</span><span class="acad-pill">'+escapeHtml(q.sourceType||'original')+'</span><span class="acad-pill '+(q.sourceVerified===false?'provisional':'official')+'">'+(q.sourceVerified===false?'Unverified':'Checked')+'</span><button class="btn sm" data-acad-verify-question="'+escapeHtml(q.id)+'">'+(q.sourceVerified===false?'Mark checked':'Unverify')+'</button><button class="btn sm warn" style="margin-left:auto" data-acad-delete-question="'+escapeHtml(q.id)+'">Remove</button></div><p>'+escapeHtml(q.prompt)+'</p></div>'}).join('')||'<div class="acad-empty">No questions in this chapter yet. Add verified questions or original practice items here.</div>';
@@ -245,7 +249,7 @@ function renderChapter(){
  return pageShell(html);
 }
 function renderQuestionBank(){
- var html=heading('HSC ACADEMIC','Question bank','Browse your saved questions and generated chapter sets. Each chapter provides 200 selectable sets of 50 original, topic-wise practice questions.','<button class="btn" data-acad-page="books">Browse chapters</button>');
+ var html=heading('HSC ACADEMIC','Question bank','Browse your saved questions and generated chapter sets. Every HSC chapter has 3,000 available set numbers, with 30 original topic-wise questions generated when a set is first opened.','<button class="btn" data-acad-page="books">Browse chapters</button>');
  var groups={};data.questions.forEach(function(q){groups[q.bookId]=(groups[q.bookId]||0)+1});
  html+='<div class="acad-stat-row"><div class="acad-stat"><b>'+data.questions.length+'</b><span>Saved questions</span></div><div class="acad-stat"><b>'+Object.keys(groups).length+'</b><span>Papers represented</span></div><div class="acad-stat"><b>'+data.attempts.length+'</b><span>Practice attempts</span></div><div class="acad-stat"><b>Local</b><span>Private browser storage</span></div></div>';
  html+='<div class="acad-card">';
@@ -315,7 +319,7 @@ function renderOlympiad(){
 }
 
 function validateHscSet(pack){
- if(!pack||!Array.isArray(pack.questions)||pack.questions.length!==50||!Array.isArray(pack.topics)||pack.topics.length<4||pack.topics.length>8)return false;
+ if(!pack||!Array.isArray(pack.questions)||pack.questions.length!==30||!Array.isArray(pack.topics)||pack.topics.length<4||pack.topics.length>8)return false;
  var topicSet=pack.topics.map(function(t){return normAnswer(t)}),seen={},difficulty={Easy:0,Moderate:0,Challenging:0};
  for(var i=0;i<pack.questions.length;i++){
   var q=pack.questions[i];
@@ -326,7 +330,7 @@ function validateHscSet(pack){
   if(q.type==='mcq'&&(!Array.isArray(q.options)||q.options.length!==4||q.options.indexOf(q.answer)<0||new Set(q.options).size!==4))return false;
   if(q.diagram&&(!q.diagram.svg||String(q.diagram.svg).length>16000||!q.diagram.alt||!q.diagram.caption))return false;
  }
- return difficulty.Easy===15&&difficulty.Moderate===25&&difficulty.Challenging===10;
+ return difficulty.Easy===9&&difficulty.Moderate===15&&difficulty.Challenging===6;
 }
 function sanitizeDiagramSvg(markup,alt){
  if(typeof markup!=='string'||markup.length>16000)return '';
@@ -420,9 +424,9 @@ function summarizeResult(r){
  r.maxScore=r.questions.length*correctPoints;
  return r;
 }
-function submitExam(){
+function submitExam(force){
  var ex=data.activeExam;if(!ex)return;
- if(!confirm('Submit this attempt? Correct answers and full solutions will become visible after submission.'))return;
+ if(!force&&!confirm('Submit this attempt? Correct answers and full solutions will become visible after submission.'))return;
  var result={id:uid(),kind:ex.kind,title:ex.title,questions:ex.questions,answers:ex.answers,marked:ex.marked||[],manualScores:{},scoreCorrect:data.scoreCorrect,scoreWrong:data.scoreWrong,startedAt:ex.startedAt,finishedAt:new Date().toISOString(),elapsedMs:Date.now()-ex.startedAt,sourceDate:ex.sourceDate||''};
  summarizeResult(result);data.attempts.unshift(result);data.viewResultId=result.id;data.activeExam=null;save();page='results';render();
 }
@@ -430,7 +434,7 @@ function renderResults(){
  var r=data.attempts.find(function(a){return a.id===data.viewResultId})||data.attempts[0];if(!r)return renderOlympiad();summarizeResult(r);save();
  var percent=r.maxScore?Math.max(0,Math.round(r.score/r.maxScore*100)):0;
  var html=heading('ASSESSMENT REVIEW','Your results','Solutions and explanations are now available. Review each answer and record a self-assessment for written proofs.','<button class="btn" data-acad-page="'+(r.kind==='olympiad'?'olympiad':'hsc')+'">← Back</button>');
- html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">'+escapeHtml(r.title)+'</div><h3 style="font-size:24px;margin:5px 0">'+r.score+' points</h3><p class="acad-muted">Objective scoring: +'+r.scoreCorrect+' for a correct answer, '+r.scoreWrong+' for an incorrect answer, 0 for skipped. Written work is self-assessed separately.</p></div><div class="acad-stat" style="min-width:100px;text-align:center"><b>'+percent+'%</b><span>Score ratio</span></div></div><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+r.correct+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+r.incorrect+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+r.skipped+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+fmtElapsed(r.elapsedMs)+'</b><span>Elapsed · untimed</span></div></div>'+(r.manualPending?'<p class="acad-small" style="margin-top:10px">'+r.manualPending+' written response(s) still need your self-assessment.</p>':'')+'</section>';
+ html+='<section class="acad-card"><div class="row" style="justify-content:space-between"><div><div class="acad-kicker">'+escapeHtml(r.title)+'</div><h3 style="font-size:24px;margin:5px 0">'+r.score+' points</h3><p class="acad-muted">Objective scoring: +'+r.scoreCorrect+' for a correct answer, '+r.scoreWrong+' for an incorrect answer, 0 for skipped. Written work is self-assessed separately.</p></div><div class="acad-stat" style="min-width:100px;text-align:center"><b>'+percent+'%</b><span>Score ratio</span></div></div><div class="acad-result-stats" style="margin-top:12px"><div class="acad-result-stat"><b>'+r.correct+'</b><span>Correct</span></div><div class="acad-result-stat"><b>'+r.incorrect+'</b><span>Incorrect</span></div><div class="acad-result-stat"><b>'+r.skipped+'</b><span>Skipped</span></div><div class="acad-result-stat"><b>'+fmtElapsed(r.elapsedMs)+'</b><span>Elapsed · '+(r.timeLimitMs?'timed':'untimed')+'</span></div></div>'+(r.manualPending?'<p class="acad-small" style="margin-top:10px">'+r.manualPending+' written response(s) still need your self-assessment.</p>':'')+'</section>';
  r.questions.forEach(function(q,i){
   var a=r.answers[q.id]||'',manual=isManual(q),correct=manual?null:objectiveCorrect(q,a),label=manual?(String(a).trim()?'Written response':'Skipped'):(!String(a).trim()?'Skipped':correct?'Correct':'Incorrect');
   var cls=label==='Correct'?'correct':label==='Incorrect'?'wrong':manual?'manual':'';
@@ -450,9 +454,11 @@ function renderResults(){
  return pageShell(html);
 }
 function renderSettings(){
- var html=heading('ACADEMIC SETTINGS','Assessment & daily learning','Configure assessment rules, chapter-set generation and daily learning packs.','<button class="btn" data-acad-page="hsc">← Dashboard</button>');
+ var html=heading('ACADEMIC SETTINGS','Assessment & daily learning','Configure exam timing, scoring, the visual theme and question generation.','<button class="btn" data-acad-page="hsc">← Dashboard</button>');
+ html+='<section class="acad-card acad-theme-panel"><div class="acad-kicker">Visual experience</div><h3>Choose your Lab Math atmosphere</h3><p class="acad-muted">Switch the Academic workspace palette instantly. Your choice is saved on this device.</p><div class="acad-theme-options">'+[{id:'aurora',name:'Aurora Glass',desc:'Midnight · cyan · violet'},{id:'nebula',name:'Nebula',desc:'Deep space · magenta · blue'},{id:'paper',name:'Paper Studio',desc:'Warm light · ink · teal'}].map(function(t){return'<button type="button" class="acad-theme-choice '+(academicTheme===t.id?'active':'')+'" data-acad-theme="'+t.id+'"><span class="acad-theme-swatch '+t.id+'"></span><b>'+t.name+'</b><small>'+t.desc+'</small></button>'}).join('')+'</div></section>';
+ html+='<section class="acad-card"><div class="acad-kicker">Exam timing</div><h3>Default exam duration</h3><p class="acad-muted">Choose a default for new chapter sets. You can override it before each attempt.</p><div class="acad-set-controls"><label class="acad-label" for="acadDefaultDuration">Default duration</label><select class="acad-field" id="acadDefaultDuration">'+[0,15,20,30,40,45,60,75,90,120,150,180].map(function(m){return'<option value="'+m+'" '+(Number(data.examDurationMinutes)===m?'selected':'')+'>'+(m?m+' minutes':'Untimed')+'</option>'}).join('')+'</select></div><button type="button" class="btn primary" data-acad-save-duration style="margin-top:10px">Save default duration</button></section>';
  html+='<div class="acad-grid two"><section class="acad-card"><div class="acad-kicker">Negative marking</div><h3>Objective scoring</h3><form data-acad-form="scoring" class="acad-form"><div class="acad-form-grid"><div><label class="acad-label">Points for correct</label><input class="acad-field" type="number" step="0.25" name="correct" value="'+data.scoreCorrect+'"></div><div><label class="acad-label">Points for incorrect</label><input class="acad-field" type="number" step="0.25" name="wrong" value="'+data.scoreWrong+'"></div></div><p class="acad-small">Skipped questions score 0. Default: +4 / −1 / 0.</p><button class="btn primary" type="submit">Save scoring rule</button></form></section><section class="acad-card"><div class="acad-kicker">Private browser data</div><h3>Export / import academic data</h3><p class="acad-muted">Your topics, saved questions, attempts and progress remain in this browser. Export a backup before changing devices.</p><div class="acad-actions"><button class="btn primary" data-acad-export>Export academic data</button><button class="btn" data-acad-import>Import academic data</button><input type="file" id="acadImportFile" accept="application/json,.json" style="display:none"></div></section></div>';
- html+='<section class="acad-card"><div class="acad-kicker">Cloudflare · chapter question generator</div><h3>Connect the private question-generation Worker</h3><p class="acad-muted">This connection creates 50-question HSC sets on demand. The Gemini key stays inside Cloudflare and is never placed in this website or public repository.</p><form data-acad-form="ai-endpoint" class="acad-form"><label class="acad-label" for="acadWorkerUrl">Cloudflare Worker base URL</label><input class="acad-field" id="acadWorkerUrl" name="endpoint" type="url" inputmode="url" placeholder="https://your-worker.your-subdomain.workers.dev" value="'+escapeHtml(aiEndpoint)+'"><div class="acad-actions"><button class="btn primary" type="submit">Save Worker URL</button><button class="btn" type="button" data-acad-test-ai>Test connection</button><button class="btn" type="button" data-acad-clear-ai>Disconnect</button></div></form><p class="acad-small">After updating <code>daily-generator/worker.js</code>, redeploy the Worker and add a KV namespace binding named <code>DAILY_QUESTION_CACHE</code> to keep generated sets available across devices.</p></section>';
+ html+='<section class="acad-card"><div class="acad-kicker">Cloudflare · chapter question generator</div><h3>Connect the private question-generation Worker</h3><p class="acad-muted">This connection creates 30-question HSC sets on demand. The Gemini key stays inside Cloudflare and is never placed in this website or public repository.</p><form data-acad-form="ai-endpoint" class="acad-form"><label class="acad-label" for="acadWorkerUrl">Cloudflare Worker base URL</label><input class="acad-field" id="acadWorkerUrl" name="endpoint" type="url" inputmode="url" placeholder="https://your-worker.your-subdomain.workers.dev" value="'+escapeHtml(aiEndpoint)+'"><div class="acad-actions"><button class="btn primary" type="submit">Save Worker URL</button><button class="btn" type="button" data-acad-test-ai>Test connection</button><button class="btn" type="button" data-acad-clear-ai>Disconnect</button></div></form><p class="acad-small">After updating <code>daily-generator/worker.js</code>, redeploy the Worker and add a KV namespace binding named <code>DAILY_QUESTION_CACHE</code> to keep generated sets available across devices.</p></section>';
  html+='<section class="acad-card"><div class="acad-kicker">Gemini · daily automation</div><h3>Generate a new learning pack every day</h3><p class="acad-muted">A GitHub Actions workflow generates fresh questions and a short research-based chapter note for all 11 HSC papers, plus a separate 30-question Math Olympiad set. It runs daily at Bangladesh midnight (subject to GitHub Actions scheduling availability).</p><div class="acad-grid two"><div><b>Daily HSC practice</b><p class="acad-muted">Math, Physics and Chemistry: five questions per paper (2 Easy, 2 Moderate, 1 Stretch). Other papers: two accessible questions each.</p></div><div><b>Daily Math Olympiad</b><p class="acad-muted">30 questions: 10 easy, 8 easy-to-moderate, 6 moderate, 4 challenging and 2 hard.</p></div></div><p class="acad-small">Each daily pack also includes a short chapter note, worked example, common mistake and self-check. Further-reading links are attached from curated resources such as MIT OpenCourseWare, OpenStax, Khan Academy, British Council and official documentation.</p><div class="acad-ai-note"><b>How to add your Gemini key later:</b><ol><li>Open the LevMath GitHub repository → <b>Settings</b>.</li><li>Open <b>Secrets and variables → Actions</b>.</li><li>Select <b>New repository secret</b>.</li><li>Name it exactly <code>GEMINI_API_KEY</code> and paste your key as the secret value.</li><li>Open <b>Actions → Generate daily LevMath learning packs</b> and select <b>Run workflow</b> to test it. Leave the date blank to use Bangladesh’s current date.</li></ol><p class="acad-small">The key is used only by GitHub Actions and is never written into the website, repository files or generated JSON. Do not commit the key in any file.</p></div><p class="acad-small"><a href="https://github.com/mhshafi446-dot/levmath/actions/workflows/daily-learning.yml" target="_blank" rel="noopener">Open daily generator workflow ↗</a> · <a href="https://github.com/mhshafi446-dot/levmath/settings/secrets/actions" target="_blank" rel="noopener">Open repository Actions secrets ↗</a></p></section>';
  html+='<section class="acad-card"><div class="acad-kicker">Question origins and academic integrity</div><h3>Clear source labels</h3><p class="acad-muted">Gemini-generated questions are labelled “AI-generated by Gemini”. MIT, Harvard, MILT, BIT, CIT and Olympiad names are shown as question origins only when a real source document or official page is verified. A university course link in the notes is a further-reading reference, not proof that a generated question came from that university. Adapted questions must be labelled “Adapted from” with a source link; copied questions are not silently presented as original.</p></section>';
  html+='<section class="acad-card"><div class="acad-kicker">Syllabus references</div><h3>NCTB and learning resources</h3><p><a href="'+officialBangla+'" target="_blank" rel="noopener">NCTB Bangla 1st Paper ↗</a></p><p><a href="'+officialEnglish+'" target="_blank" rel="noopener">NCTB English 1st Paper ↗</a></p><p><a href="'+officialICT+'" target="_blank" rel="noopener">NCTB ICT ↗</a></p><p><a href="https://ocw.mit.edu/collections/introductory-science-and-math/" target="_blank" rel="noopener">MIT OpenCourseWare · Introductory Science and Math ↗</a></p><p><a href="https://openstax.org/subjects/science" target="_blank" rel="noopener">OpenStax Science textbooks ↗</a></p></section>';
@@ -484,10 +490,10 @@ function shuffleForDay(items,key){
  for(var j=list.length-1;j>0;j--){var k=Math.floor(random()*(j+1)),tmp=list[j];list[j]=list[k];list[k]=tmp}
  return list;
 }
-function startExam(kind,questions,title){
+function startExam(kind,questions,title,durationMinutes){
  if(!questions||!questions.length){notify('There are no questions in this chapter yet. Add questions to the chapter bank first.');return}
  if(data.activeExam&&!confirm('Replace the unfinished exam? Its saved answers will be discarded.'))return;
- data.activeExam={id:uid(),kind:kind,title:title,questions:JSON.parse(JSON.stringify(questions)),answers:{},marked:[],index:0,startedAt:Date.now(),sourceDate:new Date().toLocaleDateString('en-CA')};
+ var duration=Math.max(0,Math.min(600,Number(durationMinutes)||0));data.activeExam={id:uid(),kind:kind,title:title,questions:JSON.parse(JSON.stringify(questions)),answers:{},marked:[],index:0,startedAt:Date.now(),timeLimitMs:duration?duration*60000:0,deadlineAt:duration?Date.now()+duration*60000:0,sourceDate:new Date().toLocaleDateString('en-CA')};
  save();page='exam';render();
 }
 async function startOlympiad(){
@@ -514,23 +520,23 @@ function startHsc(chapterId){
  var questions=getChapterQuestions(b.id,c.id).filter(function(q){return q.sourceType!=='board'||q.sourceVerified===true});
  startExam('hsc',questions,b.title+' · '+c.title+' Practice');
 }
-async function startHscSet(chapterId,setNumber){
- var b=getBook(selectedBookId),c=getChapter(selectedBookId,chapterId),n=Math.max(1,Math.min(200,Number(setNumber)||1));
+async function startHscSet(chapterId,setNumber,durationMinutes){
+ var b=getBook(selectedBookId),c=getChapter(selectedBookId,chapterId),n=Math.max(1,Math.min(3000,Number(setNumber)||1)),duration=durationMinutes===undefined?Number(data.examDurationMinutes)||0:Number(durationMinutes)||0;
  if(!b||!c)return;
  var bucket=data.hscSets&&data.hscSets[c.id]||{},pack=bucket[String(n)];
- if(pack&&validateHscSet(pack)){pack.lastUsedAt=Date.now();save();startExam('hsc',pack.questions,b.title+' · '+c.title+' · Set '+n);return}
+ if(pack&&validateHscSet(pack)){pack.lastUsedAt=Date.now();save();startExam('hsc',pack.questions,b.title+' · '+c.title+' · Set '+n,duration);return}
  if(!aiEndpoint){notify('Open Academic settings and save your private Cloudflare Worker URL first.');return}
  if(isGeneratingHscSet)return;
  isGeneratingHscSet=true;if(page==='chapter')render();
  try{
   var topics=(c.topics||[]).map(function(t){return t.title}).filter(Boolean).slice(0,8);
-  var response=await fetch(aiEndpoint.replace(/\/$/,'')+'/generate-hsc-set',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bookId:b.id,bookName:b.title,subject:b.subject,chapterId:c.id,chapter:c.title,topics:topics,setNumber:n,questionCount:50})});
+  var response=await fetch(aiEndpoint.replace(/\/$/,'')+'/generate-hsc-set',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bookId:b.id,bookName:b.title,subject:b.subject,chapterId:c.id,chapter:c.title,topics:topics,setNumber:n,questionCount:30})});
   var payload=await response.json();if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
-  if(payload.bookId!==b.id||payload.chapterId!==c.id||Number(payload.setNumber)!==n||!validateHscSet(payload))throw new Error('The generated paper did not pass the 50-question quality checks. Please retry.');
+  if(payload.bookId!==b.id||payload.chapterId!==c.id||Number(payload.setNumber)!==n||!validateHscSet(payload))throw new Error('The generated paper did not pass the 30-question quality checks. Please retry.');
   (payload.topics||[]).forEach(function(topic){if(!(c.topics||[]).some(function(t){return normAnswer(t.title)===normAnswer(topic)})){c.topics=c.topics||[];c.topics.push({id:uid(),title:topic,status:'not-started',generated:true})}});
   cacheHscSet(c.id,n,payload);save();
   if(payload.cacheMode!=='shared')notify('Set '+n+' is ready and saved in this browser. Enable the Worker KV cache to keep all 200 sets shared across devices.');
-  startExam('hsc',payload.questions,b.title+' · '+c.title+' · Set '+n);
+  startExam('hsc',payload.questions,b.title+' · '+c.title+' · Set '+n,duration);
  }catch(err){notify('Could not prepare Set '+n+': '+err.message);if(page==='chapter')render()}
  finally{isGeneratingHscSet=false;if(page==='chapter')render()}
 }
@@ -557,8 +563,10 @@ function handleClick(e){
  var dailySave=e.target.closest('[data-acad-save-daily]');if(dailySave){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();saveDailyPack(dailySave.dataset.acadSaveDaily);return}
  if(e.target.closest('[data-acad-test-ai]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();testAiEndpoint();return}
  if(e.target.closest('[data-acad-clear-ai]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();aiEndpoint='';localStorage.removeItem(AI_ENDPOINT_KEY);render();notify('AI generator disconnected.');return}
+ var themeBtn=e.target.closest('[data-acad-theme]');if(themeBtn){academicTheme=themeBtn.dataset.acadTheme;localStorage.setItem(THEME_KEY,academicTheme);applyAcademicTheme();render();notify('Theme updated.');return}
+ if(e.target.closest('[data-acad-save-duration]')){var durationSelect=$('#acadDefaultDuration');data.examDurationMinutes=Math.max(0,Math.min(600,Number(durationSelect&&durationSelect.value)||0));save();render();notify('Default exam duration saved.');return}
  var startHSet=e.target.closest('[data-acad-start-hsc-set]');
-  if(startHSet){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var chosenSet=$('#acadSetNumber');startHscSet(startHSet.dataset.acadStartHscSet,chosenSet?chosenSet.value:selectedSetNumber);return}
+  if(startHSet){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var chosenSet=$('#acadSetNumber'),chosenDuration=$('#acadSetDuration');if(chosenDuration){data.examDurationMinutes=Math.max(0,Math.min(600,Number(chosenDuration.value)||0));save()}startHscSet(startHSet.dataset.acadStartHscSet,chosenSet?chosenSet.value:selectedSetNumber,chosenDuration?chosenDuration.value:data.examDurationMinutes);return}
   var startH=e.target.closest('[data-acad-start-hsc]');
  if(startH){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startHsc(startH.dataset.acadStartHsc);return}
  if(e.target.closest('[data-acad-resume]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(data.activeExam)go('exam');return}
@@ -583,7 +591,7 @@ function handleInput(e){
  if(ans&&data.activeExam){data.activeExam.answers[ans.dataset.acadAnswer]=ans.value;save();return}
 }
 function handleChange(e){
-  if(e.target&&e.target.id==='acadSetNumber'){selectedSetNumber=Math.max(1,Math.min(200,Number(e.target.value)||1));render();return}
+  if(e.target&&e.target.id==='acadSetNumber'){selectedSetNumber=Math.max(1,Math.min(3000,Number(e.target.value)||1));render();return}
  var ans=e.target.closest('[data-acad-answer]');
  if(ans&&data.activeExam){data.activeExam.answers[ans.dataset.acadAnswer]=ans.value;save();return}
  var mistake=e.target.closest('[data-acad-mistake]');
@@ -649,5 +657,5 @@ document.addEventListener('change',function(e){if(e.target&&e.target.id==='acadI
 injectNav();
 loadDailyContent();
 window.LevMathAcademic={exportState:exportState,importState:importState,open:function(){go('home')},version:'1.0.0'};
-setInterval(function(){var el=$('#acadElapsed');if(el&&data.activeExam)el.textContent=fmtElapsed(Date.now()-data.activeExam.startedAt)},1000);
+setInterval(function(){var ex=data.activeExam,el=$('#acadElapsed'),count=$('#acadCountdown');if(ex&&el){el.textContent=fmtElapsed(Date.now()-ex.startedAt);if(ex.timeLimitMs&&count){var remaining=Math.max(0,(Number(ex.deadlineAt)||0)-Date.now());count.textContent='Remaining: '+fmtElapsed(remaining);count.classList.toggle('expired',remaining<=60000);if(remaining<=0){notify('Time is up. Your attempt has been submitted automatically.');submitExam(true)}}}},1000);
 })();

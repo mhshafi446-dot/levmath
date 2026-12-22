@@ -72,7 +72,7 @@ const HSC_BOOK_IDS = new Set([
 
 function validHscSet(pack) {
   if (!pack || !Array.isArray(pack.topics) || pack.topics.length < 4 || pack.topics.length > 8) return false;
-  if (!Array.isArray(pack.questions) || pack.questions.length !== 50) return false;
+  if (!Array.isArray(pack.questions) || pack.questions.length !== 30) return false;
   const topicNames = new Set(pack.topics.map(t => String(t).trim().toLowerCase()));
   if (topicNames.size !== pack.topics.length || [...topicNames].some(t => !t || t.length > 100)) return false;
   const seen = new Set();
@@ -99,7 +99,7 @@ function validHscSet(pack) {
     if (seen.has(signature)) return false;
     seen.add(signature);
   }
-  return difficulty.Easy === 15 && difficulty.Moderate === 25 && difficulty.Challenging === 10;
+  return difficulty.Easy === 9 && difficulty.Moderate === 15 && difficulty.Challenging === 6;
 }
 
 async function generateHscSet(body, env, request) {
@@ -112,8 +112,8 @@ async function generateHscSet(body, env, request) {
   if (!HSC_BOOK_IDS.has(bookId)) return json({ error: "Unknown HSC paper." }, 400);
   if (!/^[a-zA-Z0-9_-]{1,120}$/.test(chapterId) || !chapter || chapter.length > 180) return json({ error: "A valid chapter ID and title are required." }, 400);
   if (!subject || subject.length > 100 || !bookName || bookName.length > 140) return json({ error: "A valid subject and paper title are required." }, 400);
-  if (!Number.isInteger(setNumber) || setNumber < 1 || setNumber > 200 || Number(body.questionCount) !== 50) {
-    return json({ error: "Choose a set number from 1 to 200. Every set contains exactly 50 questions." }, 400);
+  if (!Number.isInteger(setNumber) || setNumber < 1 || setNumber > 3000 || Number(body.questionCount) !== 30) {
+    return json({ error: "Choose a set number from 1 to 3,000. Every set contains exactly 30 questions." }, 400);
   }
 
   const topics = Array.isArray(body.topics)
@@ -146,16 +146,16 @@ async function generateHscSet(body, env, request) {
   const suppliedTopics = topics.length ? topics.join(" | ") : "No topic list supplied: derive 4–8 accurate subtopics from the chapter title.";
   const isStem = ["physics-1", "physics-2", "chemistry-1", "chemistry-2", "math-1", "math-2"].includes(bookId);
   const formatMix = isStem
-    ? "Aim for 20 MCQs, 15 numerical questions, 10 short-answer questions and 5 written/proof questions."
-    : "Aim for 25 MCQs, 15 short-answer questions and 10 written/application questions; use proof questions only where the subject genuinely needs them.";
+    ? "Aim for 12 MCQs, 8 numerical questions, 6 short-answer questions and 4 written/proof questions."
+    : "Aim for 15 MCQs, 8 short-answer questions and 7 written/application questions; use proof questions only where the subject genuinely needs them.";
   const prompt = [
     "You are writing original, high-quality secondary-school practice questions for a student in Bangladesh's HSC programme.",
-    "Create Set " + setNumber + " of a 200-set chapter bank. Return exactly 50 distinct questions for this single chapter.",
+    "Create Set " + setNumber + " of a 3,000-set chapter bank. Return exactly 30 distinct questions for this single chapter.",
     "Paper: " + bookName + ". Subject: " + subject + ". Chapter: " + chapter + ".",
     "Write question text in " + language + ". Keep the level appropriate to HSC first-year/second-year learning, and test understanding and application rather than memorisation alone.",
     "Chapter topics to cover evenly: " + suppliedTopics,
-    "Return 4 to 8 precise topic labels in the topics array. Every question must have exactly one topic field copied verbatim from that returned list. Distribute the 50 questions across the topics as evenly as possible; avoid leaving any topic untested.",
-    "Difficulty distribution must be exact: 15 Easy, 25 Moderate, 10 Challenging. " + formatMix,
+    "Return 4 to 8 precise topic labels in the topics array. Every question must have exactly one topic field copied verbatim from that returned list. Distribute all 30 questions across the topics as evenly as possible; avoid leaving any topic untested.",
+    "Difficulty distribution must be exact: 9 Easy, 15 Moderate, 6 Challenging. " + formatMix,
     "Every question must be self-contained, unambiguous and original. Do not copy or closely paraphrase any textbook, guidebook, board-paper or contest question. These are AI-generated practice questions, not official board questions.",
     "For each MCQ give exactly four distinct options and set answer to exactly one option. Numerical answers should be exact and include units where needed. Short answers should have one clear expected response. Written/proof questions should include key marking points in answer.",
     "For every question provide a correct answer, a clear step-by-step solution, and a separate concise explanation of the underlying concept or method. Independently check all calculations and the answer against the prompt.",
@@ -169,7 +169,7 @@ async function generateHscSet(body, env, request) {
     properties: {
       topics: { type: "ARRAY", minItems: 4, maxItems: 8, items: { type: "STRING" } },
       questions: {
-        type: "ARRAY", minItems: 50, maxItems: 50,
+        type: "ARRAY", minItems: 30, maxItems: 30,
         items: {
           type: "OBJECT",
           properties: {
