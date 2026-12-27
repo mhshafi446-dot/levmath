@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Spacetime and quantum fields</title>
+<desc id="desc">A midnight-blue scientific illustration showing curved spacetime, orbital paths, quantum waves and mathematical notation.</desc>
+<defs>
+  <radialGradient id="bg" cx="72%" cy="45%" r="75%"><stop offset="0" stop-color="#16385a"/><stop offset=".48" stop-color="#0a1a30"/><stop offset="1" stop-color="#050b17"/></radialGradient>
+  <radialGradient id="hole"><stop offset="0" stop-color="#02050d"/><stop offset=".62" stop-color="#02050d"/><stop offset=".7" stop-color="#182c48"/><stop offset=".84" stop-color="#5ee7f4" stop-opacity=".20"/><stop offset="1" stop-color="#5ee7f4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#80f0f5" stop-opacity=".05"/><stop offset=".55" stop-color="#73c8f7" stop-opacity=".48"/><stop offset="1" stop-color="#c6a5ff" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f5c77e" stop-opacity="0"/><stop offset=".5" stop-color="#f5c77e" stop-opacity=".82"/><stop offset="1" stop-color="#f5c77e" stop-opacity="0"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  <pattern id="stars" width="180" height="150" patternUnits="userSpaceOnUse"><circle cx="12" cy="19" r="1.4" fill="#dffaff" opacity=".55"/><circle cx="86" cy="55" r=".9" fill="#a6d7ff" opacity=".5"/><circle cx="142" cy="18" r="1.2" fill="#fff" opacity=".35"/><circle cx="54" cy="122" r=".8" fill="#fff" opacity=".4"/><circle cx="166" cy="104" r="1.4" fill="#9beef3" opacity=".35"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect width="1600" height="900" fill="url(#stars)"/>
+<g opacity=".48" fill="none" stroke="url(#line)" stroke-width="1.5">
+  <path d="M650 180 Q930 80 1210 210 T1740 195"/><path d="M610 255 Q930 140 1220 285 T1720 265"/>
+  <path d="M570 335 Q930 205 1240 355 T1700 340"/><path d="M540 420 Q930 285 1260 430 T1680 425"/>
+  <path d="M550 520 Q930 385 1270 535 T1660 520"/><path d="M610 625 Q940 485 1270 640 T1620 620"/>
+  <path d="M700 735 Q960 600 1260 735 T1560 720"/>
+  <path d="M770 90 Q710 340 820 580 T900 870"/><path d="M900 55 Q825 320 930 580 T1010 880"/>
+  <path d="M1030 40 Q960 300 1035 580 T1110 880"/><path d="M1160 55 Q1100 330 1150 590 T1200 890"/>
+  <path d="M1290 90 Q1260 340 1270 600 T1290 880"/><path d="M1420 145 Q1410 370 1395 600 T1375 865"/>
+</g>
+<g opacity=".62" fill="none" stroke="#65dbe9" stroke-width="2">
+  <ellipse cx="1090" cy="450" rx="390" ry="132" transform="rotate(-15 1090 450)"/>
+  <ellipse cx="1090" cy="450" rx="470" ry="190" transform="rotate(17 1090 450)" opacity=".45"/>
+  <ellipse cx="1090" cy="450" rx="300" ry="92" transform="rotate(38 1090 450)" opacity=".35"/>
+</g>
+<g fill="none" stroke="url(#gold)" stroke-width="2.5" opacity=".75"><path d="M620 550 Q930 180 1320 500"/><path d="M640 575 Q950 210 1340 525"/></g>
+<circle cx="1090" cy="452" r="235" fill="#5ee7f4" opacity=".12" filter="url(#glow)"/>
+<circle cx="1090" cy="452" r="190" fill="url(#hole)"/>
+<circle cx="1090" cy="452" r="91" fill="#02050d" stroke="#84dce9" stroke-opacity=".52" stroke-width="2"/>
+<circle cx="1090" cy="452" r="104" fill="none" stroke="#f2c57c" stroke-width="2" opacity=".55" filter="url(#soft)"/>
+<path d="M845 453 Q1090 300 1335 453" fill="none" stroke="#8cecf2" stroke-width="2" opacity=".55"/>
+<g fill="none" stroke="#84e7f0" stroke-width="2" opacity=".6">
+  <path d="M750 675 Q845 595 940 675 T1130 675 T1320 675 T1510 675"/>
+  <path d="M740 700 Q835 620 930 700 T1120 700 T1310 700 T1500 700" opacity=".55"/>
+  <path d="M730 725 Q825 645 920 725 T1110 725 T1300 725 T1490 725" opacity=".3"/>
+</g>
+<g fill="#9af4f5"><circle cx="790" cy="304" r="4"/><circle cx="1395" cy="315" r="3"/><circle cx="1320" cy="690" r="4"/><circle cx="930" cy="190" r="2.5"/><circle cx="1480" cy="525" r="3"/></g>
+<g font-family="Georgia,serif" fill="#cceafa" opacity=".45">
+  <text x="1120" y="145" font-size="26">Gμν + Λgμν = 8πG Tμν / c⁴</text>
+  <text x="1080" y="790" font-size="25">iħ ∂Ψ/∂t = ĤΨ</text>
+  <text x="695" y="785" font-size="22">Δx Δp ≥ ħ / 2</text>
+  <text x="1270" y="220" font-size="22">λ = h / p</text>
+</g>
+<g stroke="#d6efff" stroke-width="1" opacity=".2"><path d="M80 180 H550"/><path d="M80 195 H400"/><path d="M80 210 H485"/></g>
+</svg>

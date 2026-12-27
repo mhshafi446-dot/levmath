@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07101f">
+<meta name="description" content="A concept-first HSC learning pathway for Higher Mathematics, Physics and Chemistry, with two preserved study-plan versions.">
+<title>Study Pathway | LabMath</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07101f;--surface:#0b1729;--panel:#101e33;--panel2:#152640;--panel3:#1b3150;--line:#263d5d;--ink:#eff6ff;--muted:#9db1ca;--soft:#7189a8;--cyan:#5ee7f4;--blue:#62a9ff;--violet:#a88cff;--lime:#c6f477;--gold:#ffbf75;--shadow:0 24px 80px #0008;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#2677b22a,transparent 34%),radial-gradient(ellipse at 6% 78%,#8051bb19,transparent 31%),var(--bg);color:var(--ink);font:14px/1.6 Manrope,system-ui,sans-serif;min-height:100vh}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}::selection{background:#5ee7f477;color:#fff}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}.brand{display:flex;gap:11px;align-items:center;color:var(--ink)}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;color:#071526;background:linear-gradient(135deg,var(--cyan),var(--blue) 55%,var(--violet));font-size:21px;font-weight:900;box-shadow:0 8px 24px #4dcce544}.brand-name{font-weight:900;letter-spacing:-.7px}.brand-sub{font-size:9px;letter-spacing:1.7px;color:var(--muted);text-transform:uppercase}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:11px;padding:9px 13px;font-size:10px;font-weight:800;transition:.18s}.btn:hover{border-color:var(--cyan);transform:translateY(-1px);text-decoration:none}.btn.primary{background:linear-gradient(120deg,var(--cyan),#8dbfff);color:#061525;border-color:transparent}.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #416284;border-radius:26px;padding:clamp(24px,4.5vw,52px);min-height:330px;background:linear-gradient(90deg,#061225f5 0%,#091a30e9 43%,#0a1c33a6 100%),url("assets/learning-pathway-space.svg") center 48%/cover;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 72% 47%,#5ee7f41a,transparent 46%);pointer-events:none}.eyebrow{font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}h1,h2,h3,p{margin-top:0}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-2.8px;max-width:720px;margin:13px 0}.hero h1 span{color:var(--cyan)}.hero p{color:#c0d1e4;max-width:590px;font-size:12px;line-height:1.9;margin-bottom:0}.hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:20px}.tag{border:1px solid #51708e8a;background:#102641b8;color:#cde5f5;border-radius:99px;padding:6px 10px;font-size:8px;font-weight:800;letter-spacing:.4px}.hero-note{position:absolute;right:24px;bottom:18px;color:#b8d6ee;font:10px "DM Mono",monospace;opacity:.72}.intro{display:grid;grid-template-columns:1.2fr .8fr;gap:13px;margin:17px 0}.panel,.stage-card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,var(--panel),var(--surface));box-shadow:0 14px 42px #02061718}.panel{padding:18px}.panel h2{font-size:14px;margin-bottom:7px}.panel p{font-size:10px;color:var(--muted);line-height:1.8;margin-bottom:0}.version-key{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.key-item{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.key-item strong{display:block;font-size:10px}.key-item small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.version-switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:24px 0 13px}.switch-label{font-size:9px;letter-spacing:1.6px;color:var(--soft);font-weight:900;text-transform:uppercase;margin-right:3px}.version-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:10px 14px;font-size:10px;font-weight:900;transition:.18s}.version-btn:hover{border-color:var(--cyan);color:var(--ink)}.version-btn.active{background:linear-gradient(120deg,#153752,#172c49);border-color:#5ee7f4a6;color:var(--ink);box-shadow:inset 0 -2px var(--cyan),0 8px 24px #0002}.version-btn .mini{font-size:8px;color:var(--cyan);margin-left:5px}.version-summary{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:13px 0}.version-summary h2{font-size:22px;letter-spacing:-.8px;margin:4px 0}.version-summary p{color:var(--muted);font-size:10px;margin:0;max-width:680px}.status-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #5ee7f455;background:#5ee7f410;color:var(--cyan);border-radius:99px;padding:6px 9px;font-size:8px;font-weight:900;white-space:nowrap}.progress-panel{display:grid;grid-template-columns:auto minmax(100px,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:14px 0 18px}.progress-panel strong{font-size:10px}.progress-track{height:7px;background:var(--panel3);border-radius:99px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--lime));border-radius:99px;transition:width .25s}.progress-count{font:10px "DM Mono",monospace;color:var(--lime)}.timeline{display:grid;gap:13px}.stage-card{overflow:hidden}.stage-top{display:flex;align-items:flex-start;justify-content:space-between;gap:13px;padding:16px 18px 12px;border-bottom:1px solid #263d5d88;background:linear-gradient(100deg,#142945aa,transparent)}.stage-title-row{display:flex;align-items:flex-start;gap:11px}.stage-number{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,#17425a,#1c3153);border:1px solid #5ee7f455;color:var(--cyan);font:12px "DM Mono",monospace}.stage-title{font-size:14px;font-weight:900;letter-spacing:-.3px;margin:1px 0 2px}.stage-subtitle{font-size:9px;color:var(--muted)}.stage-meta{font:8px "DM Mono",monospace;color:var(--soft);white-space:nowrap}.subject-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}.subject-col{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:#09142688}.subject-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:10px;font-weight:900}.subject-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:var(--panel3);color:var(--cyan);font-size:13px}.subject-col.math .subject-icon{color:var(--cyan)}.subject-col.physics .subject-icon{color:var(--blue)}.subject-col.chemistry .subject-icon{color:#c2a4ff}.topic-list{display:grid;gap:6px}.topic{display:flex;align-items:flex-start;gap:8px;padding:6px 7px;border-radius:8px;color:#c3d3e5;font-size:9px;line-height:1.55;transition:.15s}.topic:hover{background:#1b3150}.topic input{appearance:none;flex:none;width:14px;height:14px;border:1px solid #57708f;border-radius:4px;background:#0a1729;margin:1px 0 0;cursor:pointer;position:relative}.topic input:checked{background:var(--cyan);border-color:var(--cyan)}.topic input:checked:after{content:"✓";position:absolute;inset:-1px 0 0;color:#061525;font-size:11px;font-weight:900;text-align:center}.topic.done{color:#7892ab;text-decoration:line-through}.topic.done input{opacity:.9}.stage-foot{padding:9px 17px 12px;color:var(--soft);font-size:8px;border-top:1px solid #263d5d55}.note-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:18px 0}.note-card{padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}.note-card b{font-size:10px;display:block;margin-bottom:4px}.note-card p{font-size:9px;line-height:1.7;color:var(--muted);margin:0}.weekly{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 8px;min-width:0}.day b{display:block;font-size:9px;margin-bottom:5px}.day span{display:block;color:var(--muted);font-size:8px;line-height:1.55}.day .mathline{color:var(--cyan)}.advanced{margin:25px 0}.advanced-head{margin:0 0 12px}.advanced-head h2{font-size:19px;margin:4px 0}.advanced-head p{font-size:10px;color:var(--muted);margin:0}.equation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.equation{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#10223a,#0a1425);padding:15px;min-width:0}.equation .formula{font:clamp(14px,2vw,20px) Georgia,serif;color:#d8f4ff;overflow-wrap:anywhere}.equation small{display:block;font-size:8px;color:var(--muted);margin-top:8px;line-height:1.6}.terminology{margin-top:11px;border-left:3px solid var(--gold);padding:9px 12px;background:#ffbf7510;color:var(--muted);font-size:9px;line-height:1.8}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 32px;margin-top:25px;color:var(--soft);font-size:9px}.footer a{color:var(--cyan)}.empty-progress{font-size:9px;color:var(--muted)}.print-only{display:none}
+@media(max-width:900px){.subject-grid{grid-template-columns:1fr 1fr}.subject-col.chemistry{grid-column:1/-1}.weekly{grid-template-columns:repeat(4,minmax(0,1fr))}.intro{grid-template-columns:1fr}.note-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.wrap{width:min(100% - 24px,1180px)}.topbar{padding:13px 0}.brand-sub{font-size:7px}.top-actions .btn{padding:8px 10px}.hero{min-height:350px;padding:24px 20px;background-position:60% center}.hero h1{font-size:37px;letter-spacing:-1.8px}.hero-note{display:none}.version-switch{display:grid;grid-template-columns:1fr 1fr}.switch-label{grid-column:1/-1}.version-btn{padding:10px 8px}.version-summary{align-items:flex-start;flex-direction:column}.progress-panel{grid-template-columns:1fr auto}.progress-track{grid-column:1/-1;grid-row:2}.subject-grid{grid-template-columns:1fr;padding:10px}.subject-col.chemistry{grid-column:auto}.stage-top{padding:13px}.stage-meta{display:none}.note-grid,.equation-grid{grid-template-columns:1fr}.weekly{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}.key-item{padding:9px}}
+@media print{body{background:#fff;color:#172a3f;--ink:#172a3f;--muted:#52657a;--soft:#657b91;--panel:#fff;--surface:#fff;--panel2:#f4f7fa;--line:#cbd5df}.wrap{width:100%}.topbar,.version-switch,.top-actions,.footer a,.progress-panel{display:none!important}.hero{min-height:190px;color:#fff;print-color-adjust:exact}.panel,.stage-card,.subject-col,.equation,.note-card,.day{break-inside:avoid;box-shadow:none}.stage-card{margin-bottom:10px}.subject-grid{gap:6px}.topic{color:#273b50}.topic input{print-color-adjust:exact}.note-grid{grid-template-columns:repeat(3,1fr)}.weekly{grid-template-columns:repeat(7,1fr)}.print-only{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Return to LabMath home">
+      <span class="brand-mark">∑</span><span><span class="brand-name">LabMath</span><span class="brand-sub">MATH · SCIENCE · LANGUAGES</span></span>
+    </a>
+    <div class="top-actions">
+      <a class="btn" href="index.html">← Back to workspace</a>
+      <button class="btn" id="printBtn" type="button">↧ Print / Save PDF</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">HSC 2028 · ADVANCED SECONDARY LEARNING</div>
+    <h1>Build the concepts.<br><span>Connect the sciences.</span></h1>
+    <p>A flexible learning pathway for Higher Mathematics, Physics and Chemistry. Keep the original plan, compare the revised GPT pathway, and track progress without forcing all three subjects into a single starting order.</p>
+    <div class="hero-tags"><span class="tag">3 SUBJECTS · 1 CONNECTED PATH</span><span class="tag">CONCEPT-FIRST</span><span class="tag">SELF-PACED</span></div>
+    <div class="hero-note">VECTORS · SPACETIME · QUANTUM THEORY</div>
+  </section>
+
+  <section class="intro">
+    <article class="panel">
+      <div class="eyebrow">HOW TO USE THIS PAGE</div>
+      <h2>Two versions, both preserved</h2>
+      <p>The original sequence you supplied remains the main plan under <b>Claude</b>. The reorganised, prerequisite-based recommendation is kept separately under <b>GPT</b>. Switch between them at any time; progress is saved independently for each version on this device.</p>
+      <div class="version-key">
+        <div class="key-item"><strong>Claude · Original main plan</strong><small>Your first five-stage sequence, preserved.</small></div>
+        <div class="key-item"><strong>GPT · Revised alternative</strong><small>Reordered around conceptual dependencies and subject connections.</small></div>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="eyebrow">THE PRINCIPLE</div>
+      <h2>No forced starting subject</h2>
+      <p>You can start Physics with measurement, Chemistry with laboratory safety, or Mathematics with vectors. The pathway aligns related ideas when useful, but it does not require all subjects to begin with Mathematics.</p>
+    </article>
+  </section>
+
+  <section aria-labelledby="pathwayHeading">
+    <div class="version-switch" role="group" aria-label="Choose a learning pathway">
+      <span class="switch-label">Choose your pathway</span>
+      <button class="version-btn" type="button" data-pathway="claude">Claude · Original <span class="mini">MAIN</span></button>
+      <button class="version-btn active" type="button" data-pathway="gpt">GPT · Revised <span class="mini">RECOMMENDED</span></button>
+    </div>
+    <div class="version-summary">
+      <div><div class="eyebrow" id="pathwayEyebrow">REVISED SEQUENCE</div><h2 id="pathwayHeading">GPT · Prerequisite-based pathway</h2><p id="pathwayDescription">A flexible order designed to build the mathematical tools alongside the physics and chemistry ideas that use them.</p></div>
+      <span class="status-pill" id="pathwayBadge">● 7 learning stages</span>
+    </div>
+    <div class="progress-panel" aria-live="polite">
+      <strong>Pathway progress</strong><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span class="progress-count" id="progressCount">0 / 0</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="advanced">
+    <div class="advanced-head"><div class="eyebrow">BEYOND THE HSC SYLLABUS</div><h2>The mathematical universe</h2><p>Advanced concepts to explore gradually after the relevant foundations. These are enrichment topics, not HSC examination requirements.</p></div>
+    <div class="equation-grid">
+      <article class="equation"><div class="formula">G<sub>μν</sub> + Λg<sub>μν</sub> = (8πG/c<sup>4</sup>)T<sub>μν</sub></div><small>Einstein field equations · General relativity</small></article>
+      <article class="equation"><div class="formula">iħ ∂Ψ/∂t = ĤΨ</div><small>Time-dependent Schrödinger equation · Quantum mechanics</small></article>
+      <article class="equation"><div class="formula">λ = h/p</div><small>de Broglie matter-wave relationship</small></article>
+      <article class="equation"><div class="formula">Δx Δp ≥ ħ/2</div><small>Heisenberg uncertainty principle</small></article>
+      <article class="equation"><div class="formula">T ≈ e<sup>−2κL</sup></div><small>Approximate transmission through a one-dimensional rectangular barrier · Quantum tunnelling</small></article>
+      <article class="equation"><div class="formula">κ = √[2m(V<sub>0</sub> − E)] / ħ</div><small>Barrier decay constant for the simplified tunnelling model</small></article>
+    </div>
+    <div class="terminology"><b>Terminology note:</b> “Quantum relativity” is not a standard single theory name. The established terms include <b>relativistic quantum mechanics</b>, <b>quantum field theory</b> and the open research area of <b>quantum gravity</b>. Quantum dynamics and quantum thermodynamics are broader research fields, not each a single defining equation.</div>
+  </section>
+
+  <section>
+    <div class="advanced-head"><div class="eyebrow">A REPEATABLE WEEK</div><h2>Weekly study rhythm</h2><p>Mathematics stays in the daily routine. Physics and Chemistry alternate, with one lighter day for consolidation and recovery.</p></div>
+    <div class="panel">
+      <div class="weekly">
+        <div class="day"><b>MON</b><span class="mathline">Mathematics</span><span>+ Physics</span></div>
+        <div class="day"><b>TUE</b><span class="mathline">Mathematics</span><span>+ Chemistry</span></div>
+        <div class="day"><b>WED</b><span class="mathline">Mathematics</span><span>+ Physics</span></div>
+        <div class="day"><b>THU</b><span class="mathline">Mathematics</span><span>+ Chemistry</span></div>
+        <div class="day"><b>FRI</b><span class="mathline">Mathematics</span><span>+ Physics</span></div>
+        <div class="day"><b>SAT</b><span class="mathline">Mathematics</span><span>+ Chemistry</span></div>
+        <div class="day"><b>SUN</b><span class="mathline">Light review</span><span>+ Rest</span></div>
+      </div>
+    </div>
+    <div class="note-grid">
+      <article class="note-card"><b>1 · Understand first</b><p>Learn the idea, draw a diagram, explain it in your own words, and understand where each equation comes from.</p></article>
+      <article class="note-card"><b>2 · Practise actively</b><p>After each chapter, solve worked examples, numerical problems, creative questions and MCQs.</p></article>
+      <article class="note-card"><b>3 · Revisit and test</b><p>Use short next-day recall, a one-week review, cumulative board questions and occasional model tests.</p></article>
+    </div>
+  </section>
+
+  <footer class="footer"><span>LabMath · Personal learning workspace</span><span>Flexible study order · Verify chapter coverage against the latest official HSC syllabus.</span><a href="index.html">Return to LabMath ↗</a></footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var STORE='levmath_study_pathway_progress_v1';
+var chosen='gpt';
+var progress={};
+try{progress=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(e){progress={}};
+var pathways={
+ claude:{
+  eyebrow:'ORIGINAL SEQUENCE · PRESERVED',
+  title:'Claude · Original main plan',
+  description:'Your original five-stage plan, kept in its supplied order. No chapters have been intentionally removed.',
+  badge:'5 original stages',
+  stages:[
+   {title:'Foundation',subtitle:'Build the shared starting vocabulary',math:['Vectors','Trigonometric ratios','Compound angles','Functions','Straight lines','Matrices and determinants'],physics:['Physical world and measurement','Vectors'],chemistry:['Laboratory safety','Periodic properties','Chemical bonding']},
+   {title:'Calculus and mechanics',subtitle:'Develop the tools for motion and forces',math:['Differentiation','Integration','Circles','Statics','Motion of particles in a plane'],physics:['Kinematics','Newtonian mechanics','Work, energy and power','Gravitation'],chemistry:['Qualitative chemistry','Chemical changes']},
+   {title:'Matter, waves and algebra',subtitle:'Extend mathematical reasoning and physical models',math:['Real numbers and inequalities','Linear programming','Complex numbers','Polynomials','Conic sections','Inverse trigonometry'],physics:['Structural properties of matter','Periodic motion','Waves','Ideal gases','Thermodynamics'],chemistry:['Environmental chemistry','Quantitative chemistry','Introduction to organic chemistry']},
+   {title:'Combinatorics, electricity and optics',subtitle:'Move into probability and electromagnetic phenomena',math:['Permutations and combinations','Binomial expansion','Measures of dispersion','Probability'],physics:['Electrostatics','Current electricity','Magnetic effects of electric current','Electromagnetic induction','Geometrical optics','Physical optics'],chemistry:['Complete organic chemistry','Electrochemistry']},
+   {title:'Final topics and revision',subtitle:'Complete the remaining syllabus and prepare for examinations',math:['Review all prescribed Higher Mathematics topics'],physics:['Modern physics','Atomic and nuclear physics','Semiconductors','Astronomy'],chemistry:['Economic chemistry','Work-oriented chemistry'],all:['All subjects: revision','Board questions','Creative questions and MCQs','Model tests']}
+  ]
+ },
+ gpt:{
+  eyebrow:'REVISED SEQUENCE · CONCEPTUAL DEPENDENCIES',
+  title:'GPT · Prerequisite-based pathway',
+  description:'The recommended alternative: align connected chapters, introduce essential calculation skills early, and keep independent topics flexible.',
+  badge:'7 learning stages',
+  stages:[
+   {title:'Shared foundations',subtitle:'Start in any subject; connect the ideas as they become useful',math:['Vectors','Trigonometric ratios','Compound angles'],physics:['Physical world and measurement','Vectors'],chemistry:['Laboratory safety','Qualitative chemistry basics']},
+   {title:'Functions, motion and atomic structure',subtitle:'Build the language used in later mathematical and physical models',math:['Functions and graphs','Straight lines','Circles','Matrices and determinants · parallel module'],physics:['Kinematics','Newtonian mechanics'],chemistry:['Periodic properties','Chemical bonding','Qualitative analysis']},
+   {title:'Calculus, mechanics and chemical calculations',subtitle:'Connect rates of change, forces and quantitative reasoning',math:['Differentiation','Integration','Statics','Motion of particles in a plane'],physics:['Work, energy and power','Gravitation'],chemistry:['Mole concept and stoichiometry','Quantitative chemistry foundations','Chemical changes']},
+   {title:'Matter, waves and advanced algebra',subtitle:'Study thermal science while extending algebra and geometry',math:['Real numbers and inequalities','Complex numbers','Polynomials','Conic sections','Linear programming','Inverse trigonometry'],physics:['Structural properties of matter','Periodic motion','Waves','Ideal gases and kinetic theory','Thermodynamics'],chemistry:['Environmental chemistry','Organic chemistry foundations']},
+   {title:'Probability, electricity and organic chemistry',subtitle:'Move from counting and uncertainty into fields, circuits and light',math:['Permutations and combinations','Binomial expansion','Measures of dispersion','Probability'],physics:['Electrostatics','Current electricity','Magnetic effects of electric current','Electromagnetic induction and alternating current','Geometrical optics','Physical optics'],chemistry:['Complete organic chemistry','Electrochemistry']},
+   {title:'Modern physics and applied chemistry',subtitle:'Finish the remaining prescribed topics without rushing the foundations',math:['Check and complete any remaining prescribed Higher Mathematics topics','Consolidate calculus, algebra and analytical geometry'],physics:['Modern physics','Atomic and nuclear physics','Semiconductors and electronics','Astronomy'],chemistry:['Economic chemistry','Work-oriented chemistry']},
+   {title:'Consolidation and examination preparation',subtitle:'Turn chapter knowledge into reliable independent problem-solving',math:['Cumulative revision','Mixed problem sets','Board questions and model tests'],physics:['Cumulative revision','Numerical and conceptual practice','Board questions and model tests'],chemistry:['Cumulative revision','Reaction and calculation practice','Board questions and model tests'],all:['Practical preparation','MCQ and creative-question practice','Error log and targeted revision']}
+  ]
+ }
+};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function checkKey(stageIndex,subject,itemIndex){return chosen+':'+stageIndex+':'+subject+':'+itemIndex}
+function countItems(){
+ var total=0,done=0,stages=pathways[chosen].stages;
+ stages.forEach(function(stage,i){['math','physics','chemistry','all'].forEach(function(subject){(stage[subject]||[]).forEach(function(item,j){total++;if(progress[checkKey(i,subject,j)])done++})})});
+ return{total:total,done:done};
+}
+function updateProgress(){
+ var c=countItems(),pct=c.total?Math.round(c.done/c.total*100):0;
+ document.getElementById('progressFill').style.width=pct+'%';
+ document.getElementById('progressCount').textContent=c.done+' / '+c.total+' · '+pct+'%';
+}
+function makeSubject(name,icon,cls,items,stageIndex){
+ return '<section class="subject-col '+cls+'"><div class="subject-head"><span class="subject-icon">'+icon+'</span>'+name+'</div><div class="topic-list">'+items.map(function(item,j){var key=checkKey(stageIndex,cls==='math'?'math':cls==='physics'?'physics':cls==='chemistry'?'chemistry':'all',j);var on=!!progress[key];return '<label class="topic '+(on?'done':'')+'"><input type="checkbox" data-check="'+esc(key)+'" '+(on?'checked':'')+'><span>'+esc(item)+'</span></label>'}).join('')+'</div></section>';
+}
+function render(){
+ var data=pathways[chosen],stages=data.stages;
+ document.getElementById('pathwayEyebrow').textContent=data.eyebrow;
+ document.getElementById('pathwayHeading').textContent=data.title;
+ document.getElementById('pathwayDescription').textContent=data.description;
+ document.getElementById('pathwayBadge').textContent='● '+data.badge;
+ document.querySelectorAll('[data-pathway]').forEach(function(btn){var active=btn.dataset.pathway===chosen;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',active?'true':'false')});
+ document.getElementById('timeline').innerHTML=stages.map(function(stage,i){
+  var notes=(stage.math||[]).length+(stage.physics||[]).length+(stage.chemistry||[]).length+(stage.all||[]).length;
+  var extra=stage.all?'<div class="stage-foot">Use this stage as a cumulative checklist across all three subjects, not as a new chapter.</div>':'';
+  return '<article class="stage-card"><div class="stage-top"><div class="stage-title-row"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span><div><div class="stage-title">Stage '+(i+1)+' · '+esc(stage.title)+'</div><div class="stage-subtitle">'+esc(stage.subtitle)+'</div></div></div><span class="stage-meta">'+notes+' CHECKPOINTS</span></div><div class="subject-grid">'+makeSubject('Higher Mathematics','∑','math',stage.math||[],i)+makeSubject('Physics','◉','physics',stage.physics||[],i)+makeSubject('Chemistry','⚗','chemistry',stage.chemistry||[],i)+(stage.all?makeSubject('All subjects','✓','all',stage.all,i):'')+'</div>'+extra+'</article>';
+ }).join('');
+ updateProgress();
+}
+document.querySelectorAll('[data-pathway]').forEach(function(btn){btn.addEventListener('click',function(){chosen=btn.dataset.pathway;render();window.scrollTo({top:document.querySelector('.version-switch').offsetTop-12,behavior:'smooth'})})});
+document.getElementById('timeline').addEventListener('change',function(e){var box=e.target.closest('[data-check]');if(!box)return;progress[box.dataset.check]=box.checked;var label=box.closest('.topic');if(label)label.classList.toggle('done',box.checked);localStorage.setItem(STORE,JSON.stringify(progress));updateProgress()});
+document.getElementById('printBtn').addEventListener('click',function(){window.print()});
+render();
+})();
+</script>
+</body>
+</html>
