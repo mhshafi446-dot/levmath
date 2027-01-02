@@ -1,0 +1,45 @@
+name: Validate LabMath JavaScript
+on:
+  push:
+    branches:
+      - fix/labmath-player-topic-lifecycle
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Parse the browser JavaScript without executing it
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const assert = require('node:assert/strict');
+
+          const page = fs.readFileSync('index.html', 'utf8');
+          const inlineScripts = [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+
+          assert.ok(inlineScripts.length > 0, 'No inline browser JavaScript was found.');
+          inlineScripts.forEach((code, index) => {
+            new vm.Script(code, { filename: 'index-inline-' + (index + 1) + '.js' });
+          });
+          new vm.Script(fs.readFileSync('academic.js', 'utf8'), { filename: 'academic.js' });
+
+          assert.ok(page.includes("subject:area==='language'?'':"), 'Language resources must not acquire a Mathematics subject.');
+          assert.ok(page.includes("x.area!=='language'&&x.subject===state.filter&&x.topic===filter"), 'Topic filters must only include subject lessons.');
+          assert.ok(page.includes('onAutoplayBlocked'), 'Autoplay-blocked feedback must be wired.');
+          assert.ok(page.includes('newPlayerHost.replaceWith(currentPlayerNode)'), 'Same-lesson renders must preserve the active player.');
+
+          console.log('Parsed ' + inlineScripts.length + ' inline script(s) and academic.js; key regression checks passed.');
+          NODE
