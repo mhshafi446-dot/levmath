@@ -176,7 +176,76 @@ function playlistItemMarkup(lesson,p,i){let watched=(lesson.playlistWatched||[])
 function updatePlaylistPanel(lesson){let count=$('#playlistCount'),content=$('#playlistContent'),paging=$('#playlistPagination');if(count)count.textContent=(lesson.playlistItems?.length||'No')+' videos · '+(lesson.playlistWatched?.length||0)+' watched';if(content){if(lesson.playlistItems?.length)content.innerHTML='<div class="playlist-list" id="playlistList">'+lesson.playlistItems.map((p,i)=>playlistItemMarkup(lesson,p,i)).join('')+'</div>';else content.innerHTML='<div class="playlist-fallback">Waiting for YouTube to reveal the playlist videos. Keep the player open for a moment. If it does not load, use a restricted YouTube Data API v3 key in Settings.</div>'}if(paging)paging.innerHTML=lesson.playlistNextPageToken?'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-action="load-more-playlist">Load more videos</button></div>':''}
 function syncPlaylistFromPlayer(lesson,player,markWatched=false){try{let ids=player.getPlaylist?.();if(!Array.isArray(ids)||!ids.length)return false;let previous=new Map((lesson.playlistItems||[]).map(item=>[item.videoId,item]));let ordered=ids.map((id,i)=>previous.get(id)||{videoId:id,title:'Lesson '+String(i+1).padStart(2,'0'),channelTitle:'YouTube',position:i,thumbnail:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'});let orderedIds=new Set(ids);lesson.playlistItems=[...ordered,...(lesson.playlistItems||[]).filter(item=>!orderedIds.has(item.videoId))];let index=player.getPlaylistIndex?.();if(Number.isInteger(index)&&index>=0&&index<ids.length){lesson.lastPlaylistIndex=index;lesson.activeVideoId=ids[index];let info=player.getVideoData?.();if(info?.title&&lesson.playlistItems[index])lesson.playlistItems[index].title=info.title;if(markWatched){let watched=new Set(lesson.playlistWatched||[]);watched.add(ids[index]);lesson.playlistWatched=[...watched]}}save();updatePlaylistPanel(lesson);return true}catch(e){console.warn('Could not read playlist from YouTube player',e);return false}}
 function ensureYouTubePlayerAPI(callback){if(window.YT&&typeof window.YT.Player==='function'){callback();return}ytApiQueue.push(callback);if(ytApiRequested)return;ytApiRequested=true;window.onYouTubeIframeAPIReady=()=>{let queue=ytApiQueue.splice(0);queue.forEach(fn=>{try{fn()}catch(e){console.error(e)}})};let script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;script.onerror=()=>{ytApiRequested=false;toast('YouTube playlist controls could not load. Check your connection and refresh.')};document.head.appendChild(script)}
-function mountPlaylistPlayer(lessonId){let lesson=state.lessons.find(x=>x.id===lessonId),host=$('#youtubePlayer');if(!lesson||!lesson.playlistId||!host)return;ensureYouTubePlayerAPI(()=>{if(view!=='detail'||activeId!==lessonId||!$('#youtubePlayer'))return;if(ytPlayerInstance){try{ytPlayerInstance.destroy()}catch{}ytPlayerInstance=null}ytPlayerLessonId=lessonId;try{ytPlayerInstance=new YT.Player('youtubePlayer',{width:'100%',height:'100%',playerVars:{listType:'playlist',list:lesson.playlistId,playsinline:1,rel:0,enablejsapi:1,origin:window.location.origin},events:{onReady:event=>{let current=state.lessons.find(x=>x.id===lessonId);if(!current)return;if(current.lastPlaylistIndex>0)event.target.playVideoAt(current.lastPlaylistIndex);[350,1000,2200,4500,8000].forEach(delay=>setTimeout(()=>{if(ytPlayerLessonId!==lessonId)return;let latest=state.lessons.find(x=>x.id===lessonId);if(latest)syncPlaylistFromPlayer(latest,event.target,false)},delay))},onStateChange:event=>{if(ytPlayerLessonId!==lessonId)return;let current=state.lessons.find(x=>x.id===lessonId);if(current)syncPlaylistFromPlayer(current,event.target,event.data===1)},onError:event=>{toast('YouTube could not play this playlist. Some videos may be unavailable for embedding.')}}})}catch(e){ytPlayerInstance=null;toast('The YouTube playlist player could not be initialized. Refresh the page and try again.');console.error(e)}})}
+function mountPlaylistPlayer(lessonId){
+ let lesson=state.lessons.find(x=>x.id===lessonId),host=$('#youtubePlayer');
+ if(!lesson||!lesson.playlistId||!host)return;
+ ensureYouTubePlayerAPI(()=>{
+  if(view!=='detail'||activeId!==lessonId||!$('#youtubePlayer'))return;
+  if(ytPlayerInstance){
+   try{ytPlayerInstance.destroy()}catch(error){console.warn('Could not destroy previous YouTube player',error)}
+   ytPlayerInstance=null;
+  }
+  ytPlayerLessonId=lessonId;
+  try{
+   ytPlayerInstance=new YT.Player('youtubePlayer',{
+    width:'100%',
+    height:'100%',
+    playerVars:{
+     controls:1,
+     disablekb:0,
+     playsinline:1,
+     rel:0,
+     enablejsapi:1,
+     origin:window.location.origin
+    },
+    events:{
+     onReady:event=>{
+      let current=state.lessons.find(x=>x.id===lessonId);
+      if(!current||!current.playlistId)return;
+      // Load the playlist explicitly after the IFrame player is ready.
+      // Supplying list/listType only during construction can leave some
+      // embeds playing a single video without initializing the playlist queue.
+      let startIndex=Number.isInteger(current.lastPlaylistIndex)?current.lastPlaylistIndex:0;
+      try{
+       event.target.loadPlaylist({
+        listType:'playlist',
+        list:current.playlistId,
+        index:startIndex
+       });
+      }catch(error){
+       console.error('Could not load the YouTube playlist',error);
+       toast('YouTube could not load this playlist. Check that the playlist is public or unlisted.');
+       return;
+      }
+      [500,1200,2500,5000].forEach(delay=>setTimeout(()=>{
+       if(ytPlayerLessonId!==lessonId)return;
+       let latest=state.lessons.find(x=>x.id===lessonId);
+       if(latest)syncPlaylistFromPlayer(latest,event.target,false);
+      },delay));
+     },
+     onStateChange:event=>{
+      if(ytPlayerLessonId!==lessonId)return;
+      let current=state.lessons.find(x=>x.id===lessonId);
+      if(current)syncPlaylistFromPlayer(current,event.target,event.data===1);
+     },
+     onError:event=>{
+      console.error('YouTube playlist player error:',event.data);
+      let message=event.data===150||event.data===101
+       ?'This playlist contains videos that do not allow embedded playback.'
+       :event.data===5
+        ?'YouTube could not play this video in the embedded player.'
+        :'YouTube could not load this playlist. Check its sharing and availability.';
+      toast(message);
+     }
+    }
+   });
+  }catch(error){
+   ytPlayerInstance=null;
+   console.error('The YouTube playlist player could not be initialized',error);
+   toast('The YouTube playlist player could not be initialized. Refresh the page and try again.');
+  }
+ });
+}
 function renderDetail(x){
  crumb(x.title);
  let loc=x.area==='language'?x.language:x.subject;
