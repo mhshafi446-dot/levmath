@@ -2,7 +2,7 @@ name: Validate LabMath JavaScript
 on:
   push:
     branches:
-      - fix/labmath-player-topic-lifecycle
+      - redesign/labmath-observatory
   pull_request:
     branches:
       - main
