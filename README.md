@@ -210,3 +210,12 @@ The palettes apply to the website's shared page background and CSS theme variabl
 ### Updated Worker
 
 The Worker endpoint remains `POST /generate-hsc-set`, now requiring `setNumber` from 1 to 3,000 and `questionCount: 30`. The validation schema and difficulty targets were updated to 30 questions. Redeploy the Worker after merging this branch so the website and API agree.
+
+## Visual redesign
+
+The latest visual-refresh work is an additive layer for the existing GitHub Pages app:
+
+- `visual-refresh.css` introduces a coherent light/dark visual system, refined navigation, responsive cards, updated dashboard and Academic surfaces, and reduced-motion support.
+- `visual-refresh.js` adds a keyboard-accessible quick-navigation palette (`Ctrl+K`) and lightweight scroll-reveal transitions.
+- The existing lesson, playlist, calculator, graph, study, HSC, and Olympiad modules remain in place.
+- The app remains static-host compatible. Its page shell is retained, while the redesign and interactions live in the stylesheet and JavaScript layer.
