@@ -542,6 +542,7 @@ async function startHscSet(chapterId,setNumber,durationMinutes){
 }
 function moveExam(delta){var ex=data.activeExam;if(!ex)return;ex.index=Math.max(0,Math.min(ex.questions.length-1,ex.index+delta));save();render()}
 function handleClick(e){
+ if(e.target.closest('[data-open], [data-playlist-video]'))return;
  var node=e.target.closest('[data-acad-page]');
  if(node){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();go(node.dataset.acadPage);return}
  if(e.target.closest('[data-view]')){$$('.nav-btn').forEach(function(b){b.classList.remove('active')});var add=$('#addBtn');if(add)add.style.display='';return}
