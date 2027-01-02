@@ -210,3 +210,12 @@ The palettes apply to the website's shared page background and CSS theme variabl
 ### Updated Worker
 
 The Worker endpoint remains `POST /generate-hsc-set`, now requiring `setNumber` from 1 to 3,000 and `questionCount: 30`. The validation schema and difficulty targets were updated to 30 questions. Redeploy the Worker after merging this branch so the website and API agree.
+
+## LabMath visual redesign
+
+The observatory-inspired visual layer is additive to the current static site:
+
+- `visual-refresh.css` defines the updated light/dark palettes, refined dashboard, navigation, cards, controls, responsive layouts, and reduced-motion behavior.
+- `visual-refresh.js` adds a keyboard-accessible quick-navigation palette (`Ctrl+K`) and lightweight scroll-reveal transitions.
+- Existing lessons, playlists, notes, PDFs, study tools, HSC books, and Olympiad modules remain part of the same app.
+- The page shell remains compatible with GitHub Pages; the refreshed design and interactions are handled by CSS and JavaScript.

@@ -2,7 +2,7 @@ name: Validate LabMath JavaScript
 on:
   push:
     branches:
-      - fix/labmath-player-topic-lifecycle
+      - redesign/labmath-observatory
   pull_request:
     branches:
       - main
@@ -35,11 +35,17 @@ jobs:
             new vm.Script(code, { filename: 'index-inline-' + (index + 1) + '.js' });
           });
           new vm.Script(fs.readFileSync('academic.js', 'utf8'), { filename: 'academic.js' });
+          new vm.Script(fs.readFileSync('visual-refresh.js', 'utf8'), { filename: 'visual-refresh.js' });
+          const styles = fs.readFileSync('visual-refresh.css', 'utf8');
 
           assert.ok(page.includes("subject:area==='language'?'':"), 'Language resources must not acquire a Mathematics subject.');
           assert.ok(page.includes("x.area!=='language'&&x.subject===state.filter&&x.topic===filter"), 'Topic filters must only include subject lessons.');
           assert.ok(page.includes('onAutoplayBlocked'), 'Autoplay-blocked feedback must be wired.');
           assert.ok(page.includes('newPlayerHost.replaceWith(currentPlayerNode)'), 'Same-lesson renders must preserve the active player.');
+          assert.ok(page.includes('visual-refresh.css'), 'The visual refresh stylesheet must be linked.');
+          assert.ok(page.includes('visual-refresh.js'), 'The visual refresh interactions must be loaded.');
+          assert.ok(styles.includes('.lm-command-shell'), 'The command palette styles must exist.');
+          assert.ok(styles.includes('prefers-reduced-motion'), 'Reduced-motion support must exist.');
 
-          console.log('Parsed ' + inlineScripts.length + ' inline script(s) and academic.js; key regression checks passed.');
+          console.log('Parsed ' + inlineScripts.length + ' inline script(s), academic.js and visual-refresh.js; redesign and regression checks passed.');
           NODE
