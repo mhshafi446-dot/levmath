@@ -32,7 +32,7 @@ jobs:
 
           assert.ok(inlineScripts.length > 0, 'No inline browser JavaScript was found.');
           inlineScripts.forEach((code, index) => {
-            new vm.Script(code, { filename: \`index-inline-\${index + 1}.js\` });
+            new vm.Script(code, { filename: 'index-inline-' + (index + 1) + '.js' });
           });
           new vm.Script(fs.readFileSync('academic.js', 'utf8'), { filename: 'academic.js' });
 
@@ -41,5 +41,5 @@ jobs:
           assert.ok(page.includes('onAutoplayBlocked'), 'Autoplay-blocked feedback must be wired.');
           assert.ok(page.includes('newPlayerHost.replaceWith(currentPlayerNode)'), 'Same-lesson renders must preserve the active player.');
 
-          console.log(\`Parsed \${inlineScripts.length} inline script(s) and academic.js; key regression checks passed.\`);
+          console.log('Parsed ' + inlineScripts.length + ' inline script(s) and academic.js; key regression checks passed.');
           NODE
